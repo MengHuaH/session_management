@@ -1886,7 +1886,7 @@ export class OtpControllerClient {
    * 发送OTP验证码
    * @return 验证码发送成功
    */
-  sendOtp(body: SendOtpDto): Promise<void> {
+  sendOtp(body: SendOtpDto): Promise<Anonymous6> {
     let url_ = this.baseUrl + "/api/otp/send";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -1897,6 +1897,7 @@ export class OtpControllerClient {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
     };
 
@@ -1905,7 +1906,7 @@ export class OtpControllerClient {
     });
   }
 
-  protected processSendOtp(response: Response): Promise<void> {
+  protected processSendOtp(response: Response): Promise<Anonymous6> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1913,7 +1914,14 @@ export class OtpControllerClient {
     }
     if (status === 200) {
       return response.text().then((_responseText) => {
-        return;
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
+        return result200;
       });
     } else if (status === 400) {
       return response.text().then((_responseText) => {
@@ -1943,7 +1951,7 @@ export class OtpControllerClient {
         );
       });
     }
-    return Promise.resolve<void>(null as any);
+    return Promise.resolve<Anonymous6>(null as any);
   }
 
   /**
@@ -3434,9 +3442,9 @@ export class Member implements IMember {
   /** 会员手机号 */
   phone!: string;
   /** 会员凭证 */
-  userCredential!: any[];
+  userCredential!: string[];
   /** 会员会话 */
-  userSession!: any[];
+  userSession!: string[];
   /** 会员是否激活 */
   isActive!: boolean;
 
@@ -3504,9 +3512,9 @@ export interface IMember {
   /** 会员手机号 */
   phone: string;
   /** 会员凭证 */
-  userCredential: any[];
+  userCredential: string[];
   /** 会员会话 */
-  userSession: any[];
+  userSession: string[];
   /** 会员是否激活 */
   isActive: boolean;
 
@@ -4685,7 +4693,7 @@ export interface IAnonymous3 {
 
 export class Anonymous4 implements IAnonymous4 {
   code?: any;
-  data?: CommunityStaff;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4707,9 +4715,7 @@ export class Anonymous4 implements IAnonymous4 {
         if (_data.hasOwnProperty(property)) this[property] = _data[property];
       }
       this.code = _data["code"];
-      this.data = _data["data"]
-        ? CommunityStaff.fromJS(_data["data"])
-        : (undefined as any);
+      this.data = _data["data"];
       this.message = _data["message"];
       this.requestId = _data["requestId"];
       this.timestamp = _data["timestamp"];
@@ -4729,7 +4735,7 @@ export class Anonymous4 implements IAnonymous4 {
       if (this.hasOwnProperty(property)) data[property] = this[property];
     }
     data["code"] = this.code;
-    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["data"] = this.data;
     data["message"] = this.message;
     data["requestId"] = this.requestId;
     data["timestamp"] = this.timestamp;
@@ -4739,7 +4745,7 @@ export class Anonymous4 implements IAnonymous4 {
 
 export interface IAnonymous4 {
   code?: any;
-  data?: CommunityStaff;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4749,7 +4755,7 @@ export interface IAnonymous4 {
 
 export class Anonymous5 implements IAnonymous5 {
   code?: any;
-  data?: PlatformStaff;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4771,9 +4777,7 @@ export class Anonymous5 implements IAnonymous5 {
         if (_data.hasOwnProperty(property)) this[property] = _data[property];
       }
       this.code = _data["code"];
-      this.data = _data["data"]
-        ? PlatformStaff.fromJS(_data["data"])
-        : (undefined as any);
+      this.data = _data["data"];
       this.message = _data["message"];
       this.requestId = _data["requestId"];
       this.timestamp = _data["timestamp"];
@@ -4793,7 +4797,7 @@ export class Anonymous5 implements IAnonymous5 {
       if (this.hasOwnProperty(property)) data[property] = this[property];
     }
     data["code"] = this.code;
-    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["data"] = this.data;
     data["message"] = this.message;
     data["requestId"] = this.requestId;
     data["timestamp"] = this.timestamp;
@@ -4803,7 +4807,69 @@ export class Anonymous5 implements IAnonymous5 {
 
 export interface IAnonymous5 {
   code?: any;
-  data?: PlatformStaff;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous6 implements IAnonymous6 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous6) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous6 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous6();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous6 {
+  code?: any;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;

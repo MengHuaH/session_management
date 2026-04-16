@@ -1,6 +1,5 @@
 import React from "react";
-import { Card, Row, Col, Progress, Table, Tag, Space, Alert } from "antd";
-import type { ColumnsType } from "antd/es/table";
+import { Space } from "antd";
 
 const PerformanceMonitor: React.FC = () => {
   return (

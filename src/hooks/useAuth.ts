@@ -1,11 +1,26 @@
 import { useState, useCallback } from "react";
 import { message } from "antd";
-import { AuthControllerClient, AuthMemberDto } from "../api/api_client";
+import {
+  AuthControllerClient,
+  AuthMemberDto,
+  AuthCommunityStaffDto,
+  AuthPlatformStaffDto,
+  OtpControllerClient,
+  SendOtpDto,
+  SubjectType,
+} from "../api/api_client";
 
 export interface LoginParams {
   phone: string;
   password?: string;
   otpCode?: string;
+  userType?: SubjectType;
+}
+
+export interface SendOtpParams {
+  phone: string;
+  subjectType?: SubjectType;
+  scenario?: string;
 }
 
 export interface LoginResponse {
@@ -16,6 +31,7 @@ export interface LoginResponse {
 export interface UseAuthReturn {
   loading: boolean;
   login: (params: LoginParams) => Promise<LoginResponse | null>;
+  sendOtp: (params: SendOtpParams) => Promise<boolean>;
   logout: () => void;
   isAuthenticated: boolean;
   token: string | null;
@@ -33,8 +49,9 @@ export const useAuth = (): UseAuthReturn => {
 
     try {
       // 简单的token有效性检查（可根据实际需求扩展）
+      const storedToken = localStorage.getItem("auth_token");
       // 这里可以添加JWT解析、过期时间检查等逻辑
-      return token.length > 0;
+      return storedToken === token;
     } catch (error) {
       return false;
     }
@@ -63,13 +80,37 @@ export const useAuth = (): UseAuthReturn => {
 
       try {
         const authClient = new AuthControllerClient();
-        const loginData = new AuthMemberDto({
-          phone: params.phone,
-          password: params.password,
-          otpCode: params.otpCode,
-        });
+        const userType = params.userType || "member";
 
-        const response = await authClient.loginMember(loginData);
+        let response;
+
+        switch (userType) {
+          case SubjectType.Community_staff:
+            const communityStaffData = new AuthCommunityStaffDto({
+              phone: params.phone,
+              password: params.password,
+              otpCode: params.otpCode,
+            });
+            response = await authClient.loginCommunityStaff(communityStaffData);
+            break;
+
+          case SubjectType.Platform_staff:
+            const platformStaffData = new AuthPlatformStaffDto({
+              phone: params.phone,
+              password: params.password,
+              otpCode: params.otpCode,
+            });
+            response = await authClient.loginPlatformStaff(platformStaffData);
+            break;
+
+          default:
+            const memberData = new AuthMemberDto({
+              phone: params.phone,
+              password: params.password,
+              otpCode: params.otpCode,
+            });
+            response = await authClient.loginMember(memberData);
+        }
 
         // 从响应中提取token
         const responseToken =
@@ -97,7 +138,14 @@ export const useAuth = (): UseAuthReturn => {
         let errorMessage = "登录失败，请稍后重试";
 
         if (error.status === 404) {
-          errorMessage = "会员不存在，请检查手机号是否正确";
+          const userType = params.userType || "member";
+          const userTypeName =
+            userType === "member"
+              ? "会员"
+              : userType === SubjectType.Community_staff
+                ? "社区员工"
+                : "平台员工";
+          errorMessage = `${userTypeName}不存在，请检查手机号是否正确`;
         } else if (error.status === 400) {
           errorMessage = "请求参数错误，请检查输入信息";
         }
@@ -122,6 +170,39 @@ export const useAuth = (): UseAuthReturn => {
     message.success("已退出登录");
   }, []);
 
+  const sendOtp = useCallback(
+    async (params: SendOtpParams): Promise<boolean> => {
+      try {
+        const otpClient = new OtpControllerClient();
+        const otpData = new SendOtpDto({
+          phone: params.phone,
+          subjectType: params.subjectType || "member",
+          scenario: params.scenario || "login",
+        });
+
+        const response = await otpClient.sendOtp(otpData);
+        message.success(
+          `验证码已发送到${params.phone},验证码为${response.data}`,
+        );
+        return true;
+      } catch (error: any) {
+        console.error("发送验证码失败:", error);
+
+        let errorMessage = "发送验证码失败，请稍后重试";
+
+        if (error.status === 400) {
+          errorMessage = "请求参数错误，请检查手机号格式";
+        } else if (error.status === 429) {
+          errorMessage = "发送频率过高，请稍后再试";
+        }
+
+        message.error(errorMessage);
+        return false;
+      }
+    },
+    [],
+  );
+
   // 初始化时检查localStorage中的token
   useState(() => {
     const storedToken = localStorage.getItem("auth_token");
@@ -134,6 +215,7 @@ export const useAuth = (): UseAuthReturn => {
   return {
     loading,
     login,
+    sendOtp,
     logout,
     isAuthenticated,
     token,

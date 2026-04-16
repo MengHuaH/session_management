@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from "react";
 import {
-  Card,
   Form,
   Input,
   Button,
   Space,
-  Divider,
-  Typography,
   Alert,
   Switch,
   Row,
@@ -17,16 +14,16 @@ import {
   LockOutlined,
   PhoneOutlined,
   SafetyCertificateOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate, useLocation } from "react-router-dom";
-
-const { Title, Text } = Typography;
+import LoginTemplate from "../../../components/LoginTemplate";
 
 const Member: React.FC = () => {
   const [form] = Form.useForm();
   const [useOtp, setUseOtp] = useState(false);
-  const { loading, login, isAuthenticated } = useAuth();
+  const { loading, login, sendOtp, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -82,135 +79,126 @@ const Member: React.FC = () => {
       return;
     }
 
-    // 模拟发送验证码
-    message.success("验证码已发送到您的手机");
+    // 使用真实的API发送验证码
+    await sendOtp({ phone });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <Title level={2} className="text-gray-900">
-            会员登录
-          </Title>
-          <Text type="secondary">请输入您的登录信息</Text>
-        </div>
+    <LoginTemplate
+      title="会员登录"
+      subtitle="请输入您的会员登录信息"
+      icon={<UserOutlined />}
+      iconColor="#1890ff"
+      userType="member"
+    >
+      <Alert
+        message="登录方式选择"
+        description="您可以选择密码登录或验证码登录"
+        type="info"
+        showIcon
+        className="mb-6"
+      />
 
-        <Card className="shadow-lg">
-          <Alert
-            message="登录方式选择"
-            description="您可以选择密码登录或验证码登录"
-            type="info"
-            showIcon
-            className="mb-6"
+      <Form
+        form={form}
+        name="member-login"
+        onFinish={onFinish}
+        layout="vertical"
+        autoComplete="off"
+      >
+        <Form.Item
+          label="手机号"
+          name="phone"
+          rules={[
+            { required: true, message: "请输入手机号" },
+            { pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号" },
+          ]}
+        >
+          <Input
+            prefix={<PhoneOutlined className="text-gray-400" />}
+            placeholder="请输入手机号"
+            size="large"
           />
+        </Form.Item>
 
-          <Form
-            form={form}
-            name="member-login"
-            onFinish={onFinish}
-            layout="vertical"
-            autoComplete="off"
+        <Row align="middle" className="mb-4">
+          <Col flex="auto">
+            <span>使用验证码登录</span>
+          </Col>
+          <Col>
+            <Switch
+              checked={useOtp}
+              onChange={handleOtpSwitch}
+              checkedChildren="验证码"
+              unCheckedChildren="密码"
+            />
+          </Col>
+        </Row>
+
+        {!useOtp ? (
+          <Form.Item
+            label="密码"
+            name="password"
+            rules={[
+              { required: true, message: "请输入密码" },
+              { min: 6, message: "密码长度至少6位" },
+            ]}
           >
-            <Form.Item
-              label="手机号"
-              name="phone"
-              rules={[
-                { required: true, message: "请输入手机号" },
-                { pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号" },
-              ]}
-            >
-              <Input
-                prefix={<PhoneOutlined className="text-gray-400" />}
-                placeholder="请输入手机号"
-                size="large"
-              />
-            </Form.Item>
+            <Input.Password
+              prefix={<LockOutlined className="text-gray-400" />}
+              placeholder="请输入密码"
+              size="large"
+            />
+          </Form.Item>
+        ) : (
+          <Form.Item
+            label="验证码"
+            name="otpCode"
+            rules={[
+              { required: true, message: "请输入验证码" },
+              { len: 6, message: "验证码为6位数字" },
+            ]}
+          >
+            <Input
+              prefix={<SafetyCertificateOutlined className="text-gray-400" />}
+              placeholder="请输入6位验证码"
+              size="large"
+              suffix={
+                <Button
+                  type="link"
+                  size="small"
+                  onClick={sendOtpCode}
+                  className="p-0"
+                >
+                  发送验证码
+                </Button>
+              }
+            />
+          </Form.Item>
+        )}
 
-            <Row align="middle" className="mb-4">
-              <Col flex="auto">
-                <Text>使用验证码登录</Text>
-              </Col>
-              <Col>
-                <Switch
-                  checked={useOtp}
-                  onChange={handleOtpSwitch}
-                  checkedChildren="验证码"
-                  unCheckedChildren="密码"
-                />
-              </Col>
-            </Row>
+        <Form.Item>
+          <Button
+            type="primary"
+            htmlType="submit"
+            size="large"
+            loading={loading}
+            className="w-full"
+          >
+            登录
+          </Button>
+        </Form.Item>
+      </Form>
 
-            {!useOtp ? (
-              <Form.Item
-                label="密码"
-                name="password"
-                rules={[
-                  { required: true, message: "请输入密码" },
-                  { min: 6, message: "密码长度至少6位" },
-                ]}
-              >
-                <Input.Password
-                  prefix={<LockOutlined className="text-gray-400" />}
-                  placeholder="请输入密码"
-                  size="large"
-                />
-              </Form.Item>
-            ) : (
-              <Form.Item
-                label="验证码"
-                name="otpCode"
-                rules={[
-                  { required: true, message: "请输入验证码" },
-                  { len: 6, message: "验证码为6位数字" },
-                ]}
-              >
-                <Input
-                  prefix={
-                    <SafetyCertificateOutlined className="text-gray-400" />
-                  }
-                  placeholder="请输入6位验证码"
-                  size="large"
-                  suffix={
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={sendOtpCode}
-                      className="p-0"
-                    >
-                      发送验证码
-                    </Button>
-                  }
-                />
-              </Form.Item>
-            )}
-
-            <Form.Item>
-              <Button
-                type="primary"
-                htmlType="submit"
-                size="large"
-                loading={loading}
-                className="w-full"
-              >
-                登录
-              </Button>
-            </Form.Item>
-          </Form>
-
-          <Divider plain>其他选项</Divider>
-
-          <Space direction="vertical" className="w-full">
-            <Button type="link" className="w-full text-center p-0">
-              忘记密码？
-            </Button>
-            <Button type="link" className="w-full text-center p-0">
-              注册新会员
-            </Button>
-          </Space>
-        </Card>
-      </div>
-    </div>
+      <Space direction="vertical" className="w-full">
+        <Button type="link" className="w-full text-center p-0">
+          忘记密码？
+        </Button>
+        <Button type="link" className="w-full text-center p-0">
+          注册新会员
+        </Button>
+      </Space>
+    </LoginTemplate>
   );
 };
 

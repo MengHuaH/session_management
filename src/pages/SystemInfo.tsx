@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Row, Col, Statistic, Descriptions, Space, Alert } from "antd";
+import { Card } from "antd";
 
 const SystemInfo: React.FC = () => {
   return (
