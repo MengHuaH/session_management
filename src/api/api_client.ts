@@ -19,7 +19,31 @@ export class AuthControllerClient {
     baseUrl?: string,
     http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> },
   ) {
-    this.http = http ? http : (window as any);
+    // 创建带token拦截器的fetch函数
+    const fetchWithToken = async (
+      url: RequestInfo,
+      init?: RequestInit,
+    ): Promise<Response> => {
+      // 获取当前token
+      const token = localStorage.getItem("auth_token");
+
+      // 复制原始配置
+      const modifiedInit: RequestInit = { ...init };
+
+      // 添加Authorization头（如果存在token且不是登录请求）
+      if (token && !url.toString().includes("/api/auth/")) {
+        modifiedInit.headers = {
+          ...modifiedInit.headers,
+          Authorization: `Bearer ${token}`,
+        };
+      }
+
+      // 使用提供的http或默认的fetch
+      const actualFetch = http?.fetch || (window as any).fetch;
+      return actualFetch(url, modifiedInit);
+    };
+
+    this.http = { fetch: fetchWithToken };
     this.baseUrl = baseUrl ?? "";
   }
 
