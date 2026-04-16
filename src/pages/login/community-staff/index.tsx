@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  Form,
-  Input,
-  Button,
-  Space,
-  Alert,
-  Switch,
-  Row,
-  Col,
-  message,
-} from "antd";
+import { Form, Input, Button, Space, Switch, Row, Col, message } from "antd";
 import {
   LockOutlined,
   PhoneOutlined,
@@ -24,7 +14,10 @@ import { SubjectType } from "../../../api/api_client";
 const CommunityStaff: React.FC = () => {
   const [form] = Form.useForm();
   const [useOtp, setUseOtp] = useState(false);
-  const { loading, login, sendOtp, isAuthenticated } = useAuth();
+  const [isMfaEnabled, setIsMfaEnabled] = useState(false);
+
+  const { loading, login, sendOtp, isAuthenticated, checkMfaStatus } =
+    useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -46,11 +39,25 @@ const CommunityStaff: React.FC = () => {
     }
   }, [redirectMessage]);
 
+  // 进入页面时检查MFA状态
+  useEffect(() => {
+    const checkMfaOnEnter = async () => {
+      try {
+        const isMfaEnabled = await checkMfaStatus();
+        setIsMfaEnabled(isMfaEnabled);
+      } catch (error) {
+        console.error("检查MFA状态失败:", error);
+      }
+    };
+
+    checkMfaOnEnter();
+  }, []);
+
   const onFinish = async (values: any) => {
     const loginParams = {
       phone: values.phone,
       password: useOtp ? undefined : values.password,
-      otpCode: useOtp ? values.otpCode : undefined,
+      otpCode: useOtp || isMfaEnabled ? values.otpCode : undefined,
       userType: SubjectType.Community_staff,
     };
 
@@ -61,6 +68,10 @@ const CommunityStaff: React.FC = () => {
       setTimeout(() => {
         navigate(from, { replace: true });
       }, 1000);
+    } else if (result?.requiresMfa) {
+      // 如果检测到MFA开启，强制要求验证码
+      setUseOtp(true);
+      message.warning("该账户已开启MFA验证，请输入验证码");
     }
   };
 
@@ -97,14 +108,6 @@ const CommunityStaff: React.FC = () => {
       iconColor="#1890ff"
       userType="community-staff"
     >
-      <Alert
-        message="社区员工登录"
-        description="请使用社区员工账号登录系统"
-        type="info"
-        showIcon
-        className="mb-6"
-      />
-
       <Form
         form={form}
         name="community-staff-login"
@@ -127,21 +130,23 @@ const CommunityStaff: React.FC = () => {
           />
         </Form.Item>
 
-        <Row align="middle" className="mb-4">
-          <Col flex="auto">
-            <span>使用验证码登录</span>
-          </Col>
-          <Col>
-            <Switch
-              checked={useOtp}
-              onChange={handleOtpSwitch}
-              checkedChildren="验证码"
-              unCheckedChildren="密码"
-            />
-          </Col>
-        </Row>
+        {!isMfaEnabled && (
+          <Row align="middle" className="mb-4">
+            <Col flex="auto">
+              <span>使用验证码登录</span>
+            </Col>
+            <Col>
+              <Switch
+                checked={useOtp}
+                onChange={handleOtpSwitch}
+                checkedChildren="验证码"
+                unCheckedChildren="密码"
+              />
+            </Col>
+          </Row>
+        )}
 
-        {!useOtp ? (
+        {!useOtp && (
           <Form.Item
             label="密码"
             name="password"
@@ -156,7 +161,8 @@ const CommunityStaff: React.FC = () => {
               size="large"
             />
           </Form.Item>
-        ) : (
+        )}
+        {(useOtp || isMfaEnabled) && (
           <Form.Item
             label="验证码"
             name="otpCode"

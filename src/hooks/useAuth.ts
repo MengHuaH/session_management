@@ -8,6 +8,7 @@ import {
   OtpControllerClient,
   SendOtpDto,
   SubjectType,
+  MfaControllerClient,
 } from "../api/api_client";
 
 export interface LoginParams {
@@ -26,6 +27,7 @@ export interface SendOtpParams {
 export interface LoginResponse {
   token: string;
   success: boolean;
+  requiresMfa?: boolean;
 }
 
 export interface UseAuthReturn {
@@ -37,6 +39,7 @@ export interface UseAuthReturn {
   token: string | null;
   checkTokenValidity: () => boolean;
   validateToken: () => Promise<boolean>;
+  checkMfaStatus: () => Promise<boolean>;
 }
 
 export const useAuth = (): UseAuthReturn => {
@@ -80,9 +83,9 @@ export const useAuth = (): UseAuthReturn => {
 
       try {
         const authClient = new AuthControllerClient();
-        const userType = params.userType || "member";
+        const userType = params.userType || SubjectType.Member;
 
-        let response;
+        var response;
 
         switch (userType) {
           case SubjectType.Community_staff:
@@ -111,6 +114,11 @@ export const useAuth = (): UseAuthReturn => {
             });
             response = await authClient.loginMember(memberData);
         }
+        if (response.code !== 200 && response.code !== 201) {
+          console.error(response.message || "登录失败");
+          throw new Error(response.message || "登录失败");
+        }
+        console.log(response);
 
         // 从响应中提取token
         const responseToken =
@@ -133,25 +141,7 @@ export const useAuth = (): UseAuthReturn => {
           throw new Error("登录失败：未获取到token");
         }
       } catch (error: any) {
-        console.error("登录失败:", error);
-
-        let errorMessage = "登录失败，请稍后重试";
-
-        if (error.status === 404) {
-          const userType = params.userType || "member";
-          const userTypeName =
-            userType === "member"
-              ? "会员"
-              : userType === SubjectType.Community_staff
-                ? "社区员工"
-                : "平台员工";
-          errorMessage = `${userTypeName}不存在，请检查手机号是否正确`;
-        } else if (error.status === 400) {
-          errorMessage = "请求参数错误，请检查输入信息";
-        }
-
-        message.error(errorMessage);
-
+        message.error(error.message || "登录失败");
         return {
           token: "",
           success: false,
@@ -212,6 +202,36 @@ export const useAuth = (): UseAuthReturn => {
     }
   });
 
+  const checkMfaStatus = useCallback(async (): Promise<boolean> => {
+    try {
+      // 使用MfaController检查MFA状态
+      const mfaClient = new MfaControllerClient();
+
+      // 调用获取MFA状态的API
+      // 注意：这个API可能需要用户已登录才能调用
+      // 当前API设计为获取当前登录用户的MFA状态
+      // 如果需要根据用户信息查询，需要后端提供相应的接口
+      const response = await mfaClient.getMfaStatus();
+
+      console.log("MFA状态响应:", response);
+
+      // 如果API调用成功，说明MFA已开启
+      // 实际项目中需要根据API返回的数据判断MFA状态
+      return response.data.enabled && response.data.forceMfa;
+    } catch (error: any) {
+      // 如果API调用失败，可能表示MFA未开启或用户未登录
+      // 根据错误状态判断MFA状态
+      if (error.status === 401 || error.status === 403) {
+        // 用户未登录或权限不足，无法获取MFA状态
+        console.warn("无法获取MFA状态，用户可能未登录");
+        return false;
+      }
+
+      console.error("检查MFA状态失败:", error);
+      return false;
+    }
+  }, []);
+
   return {
     loading,
     login,
@@ -221,5 +241,6 @@ export const useAuth = (): UseAuthReturn => {
     token,
     checkTokenValidity,
     validateToken,
+    checkMfaStatus,
   };
 };

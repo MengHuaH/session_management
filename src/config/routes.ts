@@ -1,4 +1,4 @@
-import SystemInfo from "../pages/SystemInfo";
+import UserInfo from "../pages/userInfo";
 import PerformanceMonitor from "../pages/PerformanceMonitor";
 import Member from "../pages/login/member";
 import CommunityStaff from "../pages/login/community-staff";
@@ -19,9 +19,9 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
   {
     key: "system-info",
     path: "/",
-    label: "系统信息",
+    label: "用户信息",
     iconName: "SettingOutlined",
-    component: SystemInfo,
+    component: UserInfo,
     isMenu: true,
     requiresAuth: true,
   },

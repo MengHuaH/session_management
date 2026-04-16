@@ -77,43 +77,16 @@ export class AuthControllerClient {
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 201) {
+    if (status === 200 || status === 201) {
       return response.text().then((_responseText) => {
-        let result201: any = null;
-        let resultData201 =
+        let result200: any = null;
+        let resultData200 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
 
-        return result201;
-      });
-    } else if (status === 202) {
-      return response.text().then((_responseText) => {
-        return throwException(
-          "\u9700\u8981\u8fdb\u884cMFA\u9a8c\u8bc1",
-          status,
-          _responseText,
-          _headers,
-        );
-      });
-    } else if (status === 400) {
-      return response.text().then((_responseText) => {
-        return throwException(
-          "\u8bf7\u6c42\u53c2\u6570\u9519\u8bef",
-          status,
-          _responseText,
-          _headers,
-        );
-      });
-    } else if (status === 404) {
-      return response.text().then((_responseText) => {
-        return throwException(
-          "\u4f1a\u5458\u4e0d\u5b58\u5728",
-          status,
-          _responseText,
-          _headers,
-        );
+        return result200;
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -132,7 +105,7 @@ export class AuthControllerClient {
    * 社区员工登录
    * @return 社区员工登录成功
    */
-  loginCommunityStaff(body: AuthCommunityStaffDto): Promise<Anonymous2> {
+  loginCommunityStaff(body: AuthCommunityStaffDto): Promise<Anonymous3> {
     let url_ = this.baseUrl + "/api/auth/community-staff";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -154,48 +127,72 @@ export class AuthControllerClient {
 
   protected processLoginCommunityStaff(
     response: Response,
-  ): Promise<Anonymous2> {
+  ): Promise<Anonymous3> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 201) {
+    if (status === 200 || status === 201) {
       return response.text().then((_responseText) => {
-        let result201: any = null;
-        let resultData201 =
+        let result200: any = null;
+        let resultData200 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
 
-        return result201;
+        return result200;
       });
     } else if (status === 202) {
       return response.text().then((_responseText) => {
+        let result202: any = null;
+        let resultData202 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result202 = resultData202 !== undefined ? resultData202 : (null as any);
+
         return throwException(
           "\u9700\u8981\u8fdb\u884cMFA\u9a8c\u8bc1",
           status,
           _responseText,
           _headers,
+          result202,
         );
       });
     } else if (status === 400) {
       return response.text().then((_responseText) => {
+        let result400: any = null;
+        let resultData400 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result400 = resultData400 !== undefined ? resultData400 : (null as any);
+
         return throwException(
           "\u8bf7\u6c42\u53c2\u6570\u9519\u8bef",
           status,
           _responseText,
           _headers,
+          result400,
         );
       });
     } else if (status === 404) {
       return response.text().then((_responseText) => {
+        let result404: any = null;
+        let resultData404 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result404 = resultData404 !== undefined ? resultData404 : (null as any);
+
         return throwException(
           "\u793e\u533a\u5458\u5de5\u4e0d\u5b58\u5728",
           status,
           _responseText,
           _headers,
+          result404,
         );
       });
     } else if (status !== 200 && status !== 204) {
@@ -208,14 +205,14 @@ export class AuthControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous2>(null as any);
+    return Promise.resolve<Anonymous3>(null as any);
   }
 
   /**
    * 平台员工登录
    * @return 平台员工登录成功
    */
-  loginPlatformStaff(body: AuthPlatformStaffDto): Promise<Anonymous3> {
+  loginPlatformStaff(body: AuthPlatformStaffDto): Promise<Anonymous8> {
     let url_ = this.baseUrl + "/api/auth/platform-staff";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -235,48 +232,72 @@ export class AuthControllerClient {
     });
   }
 
-  protected processLoginPlatformStaff(response: Response): Promise<Anonymous3> {
+  protected processLoginPlatformStaff(response: Response): Promise<Anonymous8> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 201) {
+    if (status === 200 || status === 201) {
       return response.text().then((_responseText) => {
-        let result201: any = null;
-        let resultData201 =
+        let result200: any = null;
+        let resultData200 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
 
-        return result201;
+        return result200;
       });
     } else if (status === 202) {
       return response.text().then((_responseText) => {
+        let result202: any = null;
+        let resultData202 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result202 = resultData202 !== undefined ? resultData202 : (null as any);
+
         return throwException(
           "\u9700\u8981\u8fdb\u884cMFA\u9a8c\u8bc1",
           status,
           _responseText,
           _headers,
+          result202,
         );
       });
     } else if (status === 400) {
       return response.text().then((_responseText) => {
+        let result400: any = null;
+        let resultData400 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result400 = resultData400 !== undefined ? resultData400 : (null as any);
+
         return throwException(
           "\u8bf7\u6c42\u53c2\u6570\u9519\u8bef",
           status,
           _responseText,
           _headers,
+          result400,
         );
       });
     } else if (status === 404) {
       return response.text().then((_responseText) => {
+        let result404: any = null;
+        let resultData404 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result404 = resultData404 !== undefined ? resultData404 : (null as any);
+
         return throwException(
           "\u5e73\u53f0\u5458\u5de5\u4e0d\u5b58\u5728",
           status,
           _responseText,
           _headers,
+          result404,
         );
       });
     } else if (status !== 200 && status !== 204) {
@@ -289,7 +310,7 @@ export class AuthControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous3>(null as any);
+    return Promise.resolve<Anonymous8>(null as any);
   }
 
   /**
@@ -372,13 +393,15 @@ export class MfaControllerClient {
    * 获取MFA状态
    * @return 获取成功
    */
-  getMfaStatus(): Promise<void> {
+  getMfaStatus(): Promise<Anonymous13> {
     let url_ = this.baseUrl + "/api/mfa/status";
     url_ = url_.replace(/[?&]$/, "");
 
     let options_: RequestInit = {
       method: "GET",
-      headers: {},
+      headers: {
+        Accept: "application/json",
+      },
     };
 
     return this.http.fetch(url_, options_).then((_response: Response) => {
@@ -386,7 +409,7 @@ export class MfaControllerClient {
     });
   }
 
-  protected processGetMfaStatus(response: Response): Promise<void> {
+  protected processGetMfaStatus(response: Response): Promise<Anonymous13> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -394,7 +417,14 @@ export class MfaControllerClient {
     }
     if (status === 200) {
       return response.text().then((_responseText) => {
-        return;
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
+        return result200;
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -406,7 +436,7 @@ export class MfaControllerClient {
         );
       });
     }
-    return Promise.resolve<void>(null as any);
+    return Promise.resolve<Anonymous13>(null as any);
   }
 
   /**
@@ -1294,7 +1324,7 @@ export class CommunityStaffsControllerClient {
    * 获取社区员工详情
    * @return 获取社区员工详情成功
    */
-  findOne(id: string): Promise<Anonymous4> {
+  findOne(id: string): Promise<Anonymous14> {
     let url_ = this.baseUrl + "/api/community-staffs/{id}";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1313,7 +1343,7 @@ export class CommunityStaffsControllerClient {
     });
   }
 
-  protected processFindOne(response: Response): Promise<Anonymous4> {
+  protected processFindOne(response: Response): Promise<Anonymous14> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1340,7 +1370,7 @@ export class CommunityStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous4>(null as any);
+    return Promise.resolve<Anonymous14>(null as any);
   }
 
   /**
@@ -1674,7 +1704,7 @@ export class PlatformStaffsControllerClient {
    * 获取平台员工详情
    * @return 获取平台员工详情成功
    */
-  findOne(id: string): Promise<Anonymous5> {
+  findOne(id: string): Promise<Anonymous15> {
     let url_ = this.baseUrl + "/api/platform-staffs/{id}";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1693,7 +1723,7 @@ export class PlatformStaffsControllerClient {
     });
   }
 
-  protected processFindOne(response: Response): Promise<Anonymous5> {
+  protected processFindOne(response: Response): Promise<Anonymous15> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1720,7 +1750,7 @@ export class PlatformStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous5>(null as any);
+    return Promise.resolve<Anonymous15>(null as any);
   }
 
   /**
@@ -1886,7 +1916,7 @@ export class OtpControllerClient {
    * 发送OTP验证码
    * @return 验证码发送成功
    */
-  sendOtp(body: SendOtpDto): Promise<Anonymous6> {
+  sendOtp(body: SendOtpDto): Promise<Anonymous16> {
     let url_ = this.baseUrl + "/api/otp/send";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -1906,7 +1936,7 @@ export class OtpControllerClient {
     });
   }
 
-  protected processSendOtp(response: Response): Promise<Anonymous6> {
+  protected processSendOtp(response: Response): Promise<Anonymous16> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1951,7 +1981,7 @@ export class OtpControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous6>(null as any);
+    return Promise.resolve<Anonymous16>(null as any);
   }
 
   /**
@@ -4501,7 +4531,7 @@ export enum SubjectType {
 
 export class Anonymous implements IAnonymous {
   code?: any;
-  data?: Member;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4523,9 +4553,7 @@ export class Anonymous implements IAnonymous {
         if (_data.hasOwnProperty(property)) this[property] = _data[property];
       }
       this.code = _data["code"];
-      this.data = _data["data"]
-        ? Member.fromJS(_data["data"])
-        : (undefined as any);
+      this.data = _data["data"];
       this.message = _data["message"];
       this.requestId = _data["requestId"];
       this.timestamp = _data["timestamp"];
@@ -4545,7 +4573,7 @@ export class Anonymous implements IAnonymous {
       if (this.hasOwnProperty(property)) data[property] = this[property];
     }
     data["code"] = this.code;
-    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["data"] = this.data;
     data["message"] = this.message;
     data["requestId"] = this.requestId;
     data["timestamp"] = this.timestamp;
@@ -4555,7 +4583,7 @@ export class Anonymous implements IAnonymous {
 
 export interface IAnonymous {
   code?: any;
-  data?: Member;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4565,7 +4593,7 @@ export interface IAnonymous {
 
 export class Anonymous2 implements IAnonymous2 {
   code?: any;
-  data?: CommunityStaff;
+  data?: Member;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4588,7 +4616,7 @@ export class Anonymous2 implements IAnonymous2 {
       }
       this.code = _data["code"];
       this.data = _data["data"]
-        ? CommunityStaff.fromJS(_data["data"])
+        ? Member.fromJS(_data["data"])
         : (undefined as any);
       this.message = _data["message"];
       this.requestId = _data["requestId"];
@@ -4619,7 +4647,7 @@ export class Anonymous2 implements IAnonymous2 {
 
 export interface IAnonymous2 {
   code?: any;
-  data?: CommunityStaff;
+  data?: Member;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4629,7 +4657,7 @@ export interface IAnonymous2 {
 
 export class Anonymous3 implements IAnonymous3 {
   code?: any;
-  data?: PlatformStaff;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4651,9 +4679,7 @@ export class Anonymous3 implements IAnonymous3 {
         if (_data.hasOwnProperty(property)) this[property] = _data[property];
       }
       this.code = _data["code"];
-      this.data = _data["data"]
-        ? PlatformStaff.fromJS(_data["data"])
-        : (undefined as any);
+      this.data = _data["data"];
       this.message = _data["message"];
       this.requestId = _data["requestId"];
       this.timestamp = _data["timestamp"];
@@ -4673,7 +4699,7 @@ export class Anonymous3 implements IAnonymous3 {
       if (this.hasOwnProperty(property)) data[property] = this[property];
     }
     data["code"] = this.code;
-    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["data"] = this.data;
     data["message"] = this.message;
     data["requestId"] = this.requestId;
     data["timestamp"] = this.timestamp;
@@ -4683,7 +4709,7 @@ export class Anonymous3 implements IAnonymous3 {
 
 export interface IAnonymous3 {
   code?: any;
-  data?: PlatformStaff;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4693,7 +4719,7 @@ export interface IAnonymous3 {
 
 export class Anonymous4 implements IAnonymous4 {
   code?: any;
-  data?: any;
+  data?: CommunityStaff;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4715,7 +4741,9 @@ export class Anonymous4 implements IAnonymous4 {
         if (_data.hasOwnProperty(property)) this[property] = _data[property];
       }
       this.code = _data["code"];
-      this.data = _data["data"];
+      this.data = _data["data"]
+        ? CommunityStaff.fromJS(_data["data"])
+        : (undefined as any);
       this.message = _data["message"];
       this.requestId = _data["requestId"];
       this.timestamp = _data["timestamp"];
@@ -4735,7 +4763,7 @@ export class Anonymous4 implements IAnonymous4 {
       if (this.hasOwnProperty(property)) data[property] = this[property];
     }
     data["code"] = this.code;
-    data["data"] = this.data;
+    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
     data["message"] = this.message;
     data["requestId"] = this.requestId;
     data["timestamp"] = this.timestamp;
@@ -4745,7 +4773,7 @@ export class Anonymous4 implements IAnonymous4 {
 
 export interface IAnonymous4 {
   code?: any;
-  data?: any;
+  data?: CommunityStaff;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4870,6 +4898,632 @@ export class Anonymous6 implements IAnonymous6 {
 export interface IAnonymous6 {
   code?: any;
   data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous7 implements IAnonymous7 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous7) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous7 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous7();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous7 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous8 implements IAnonymous8 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous8) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous8 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous8();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous8 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous9 implements IAnonymous9 {
+  code?: any;
+  data?: PlatformStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous9) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"]
+        ? PlatformStaff.fromJS(_data["data"])
+        : (undefined as any);
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous9 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous9();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous9 {
+  code?: any;
+  data?: PlatformStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous10 implements IAnonymous10 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous10) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous10 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous10();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous10 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous11 implements IAnonymous11 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous11) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous11 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous11();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous11 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous12 implements IAnonymous12 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous12) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous12 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous12();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous12 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous13 implements IAnonymous13 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous13) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous13 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous13();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous13 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous14 implements IAnonymous14 {
+  code?: any;
+  data?: CommunityStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous14) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"]
+        ? CommunityStaff.fromJS(_data["data"])
+        : (undefined as any);
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous14 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous14();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous14 {
+  code?: any;
+  data?: CommunityStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous15 implements IAnonymous15 {
+  code?: any;
+  data?: PlatformStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous15) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"]
+        ? PlatformStaff.fromJS(_data["data"])
+        : (undefined as any);
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous15 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous15();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous15 {
+  code?: any;
+  data?: PlatformStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous16 implements IAnonymous16 {
+  code?: any;
+  data?: string;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous16) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous16 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous16();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous16 {
+  code?: any;
+  data?: string;
   message?: any;
   requestId?: any;
   timestamp?: any;

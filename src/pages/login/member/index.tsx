@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  Form,
-  Input,
-  Button,
-  Space,
-  Alert,
-  Switch,
-  Row,
-  Col,
-  message,
-} from "antd";
+import { Form, Input, Button, Space, Switch, Row, Col, message } from "antd";
 import {
   LockOutlined,
   PhoneOutlined,
@@ -19,11 +9,16 @@ import {
 import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate, useLocation } from "react-router-dom";
 import LoginTemplate from "../../../components/LoginTemplate";
+import { SubjectType } from "../../../api/api_client";
 
 const Member: React.FC = () => {
   const [form] = Form.useForm();
   const [useOtp, setUseOtp] = useState(false);
-  const { loading, login, sendOtp, isAuthenticated } = useAuth();
+  const [isMfaEnabled, setIsMfaEnabled] = useState(false);
+
+  const { loading, login, sendOtp, isAuthenticated, checkMfaStatus } =
+    useAuth();
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -49,7 +44,8 @@ const Member: React.FC = () => {
     const loginParams = {
       phone: values.phone,
       password: useOtp ? undefined : values.password,
-      otpCode: useOtp ? values.otpCode : undefined,
+      otpCode: useOtp || isMfaEnabled ? values.otpCode : undefined,
+      userType: SubjectType.Member,
     };
 
     const result = await login(loginParams);
@@ -59,6 +55,10 @@ const Member: React.FC = () => {
       setTimeout(() => {
         navigate(from, { replace: true });
       }, 1000);
+    } else if (result?.requiresMfa) {
+      // 如果检测到MFA开启，强制要求验证码
+      setUseOtp(true);
+      message.warning("该账户已开启MFA验证，请输入验证码");
     }
   };
 
@@ -83,6 +83,18 @@ const Member: React.FC = () => {
     await sendOtp({ phone });
   };
 
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const isMfaEnabled = await checkMfaStatus();
+        setIsMfaEnabled(isMfaEnabled);
+      } catch (error) {
+        console.error("检查MFA状态失败:", error);
+      }
+    };
+    init();
+  }, []);
+
   return (
     <LoginTemplate
       title="会员登录"
@@ -91,14 +103,6 @@ const Member: React.FC = () => {
       iconColor="#1890ff"
       userType="member"
     >
-      <Alert
-        message="登录方式选择"
-        description="您可以选择密码登录或验证码登录"
-        type="info"
-        showIcon
-        className="mb-6"
-      />
-
       <Form
         form={form}
         name="member-login"
@@ -121,21 +125,23 @@ const Member: React.FC = () => {
           />
         </Form.Item>
 
-        <Row align="middle" className="mb-4">
-          <Col flex="auto">
-            <span>使用验证码登录</span>
-          </Col>
-          <Col>
-            <Switch
-              checked={useOtp}
-              onChange={handleOtpSwitch}
-              checkedChildren="验证码"
-              unCheckedChildren="密码"
-            />
-          </Col>
-        </Row>
+        {!isMfaEnabled && (
+          <Row align="middle" className="mb-4">
+            <Col flex="auto">
+              <span>使用验证码登录</span>
+            </Col>
+            <Col>
+              <Switch
+                checked={useOtp}
+                onChange={handleOtpSwitch}
+                checkedChildren="验证码"
+                unCheckedChildren="密码"
+              />
+            </Col>
+          </Row>
+        )}
 
-        {!useOtp ? (
+        {!useOtp && (
           <Form.Item
             label="密码"
             name="password"
@@ -150,7 +156,9 @@ const Member: React.FC = () => {
               size="large"
             />
           </Form.Item>
-        ) : (
+        )}
+
+        {(useOtp || isMfaEnabled) && (
           <Form.Item
             label="验证码"
             name="otpCode"
@@ -191,9 +199,6 @@ const Member: React.FC = () => {
       </Form>
 
       <Space direction="vertical" className="w-full">
-        <Button type="link" className="w-full text-center p-0">
-          忘记密码？
-        </Button>
         <Button type="link" className="w-full text-center p-0">
           注册新会员
         </Button>

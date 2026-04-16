@@ -1,7 +1,7 @@
 import React from "react";
 import { Card } from "antd";
 
-const SystemInfo: React.FC = () => {
+const UserInfo: React.FC = () => {
   return (
     <>
       <Card></Card>
@@ -9,4 +9,4 @@ const SystemInfo: React.FC = () => {
   );
 };
 
-export default SystemInfo;
+export default UserInfo;
