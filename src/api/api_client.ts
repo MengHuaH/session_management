@@ -26,7 +26,7 @@ export class AuthControllerClient {
     ): Promise<Response> => {
       // 获取当前token
       const token = localStorage.getItem("auth_token");
-
+      console.log(token);
       // 复制原始配置
       const modifiedInit: RequestInit = { ...init };
 

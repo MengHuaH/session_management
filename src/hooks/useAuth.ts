@@ -37,6 +37,8 @@ export interface UseAuthReturn {
   logout: () => void;
   isAuthenticated: boolean;
   token: string | null;
+  userId: string | null;
+  userType: SubjectType | null;
   checkTokenValidity: () => boolean;
   validateToken: () => Promise<boolean>;
   checkMfaStatus: () => Promise<boolean>;
@@ -44,6 +46,8 @@ export interface UseAuthReturn {
 
 export const useAuth = (): UseAuthReturn => {
   const [loading, setLoading] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userType, setUserType] = useState<SubjectType | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -119,6 +123,23 @@ export const useAuth = (): UseAuthReturn => {
           throw new Error(response.message || "登录失败");
         }
         console.log(response);
+        const userId = (response as any)?.data?.id || "";
+        if (userId) {
+          setUserId(userId);
+          // 存储userId到localStorage
+          localStorage.setItem("user_id", userId);
+        }
+        const userCredential =
+          (response as any)?.data?.userCredential?.[0]?.subjectType ||
+          SubjectType.Member;
+        if (userCredential) {
+          setUserType(userCredential);
+          // 存储userType到localStorage
+          localStorage.setItem("user_type", userCredential);
+        } else {
+          setUserType(null);
+          localStorage.removeItem("user_type");
+        }
 
         // 从响应中提取token
         const responseToken =
@@ -157,6 +178,9 @@ export const useAuth = (): UseAuthReturn => {
     setToken(null);
     setIsAuthenticated(false);
     localStorage.removeItem("auth_token");
+    // 清除userId和userType
+    localStorage.removeItem("user_id");
+    localStorage.removeItem("user_type");
     message.success("已退出登录");
   }, []);
 
@@ -241,6 +265,8 @@ export const useAuth = (): UseAuthReturn => {
     token,
     checkTokenValidity,
     validateToken,
+    userId,
+    userType,
     checkMfaStatus,
   };
 };

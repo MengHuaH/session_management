@@ -6,6 +6,7 @@ import {
   MonitorOutlined,
   SettingOutlined,
   VideoCameraOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 
 const Navigation: React.FC = () => {
@@ -16,6 +17,7 @@ const Navigation: React.FC = () => {
     SettingOutlined: <SettingOutlined />,
     MonitorOutlined: <MonitorOutlined />,
     VideoCameraOutlined: <VideoCameraOutlined />,
+    UserOutlined: <UserOutlined />,
   };
 
   const menuItems = ROUTE_CONFIGS.filter((route) => route.isMenu).map(

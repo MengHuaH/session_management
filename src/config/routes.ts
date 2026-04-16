@@ -1,4 +1,4 @@
-import UserInfo from "../pages/userInfo";
+import UserCenter from "../pages/userCenter";
 import PerformanceMonitor from "../pages/PerformanceMonitor";
 import Member from "../pages/login/member";
 import CommunityStaff from "../pages/login/community-staff";
@@ -17,11 +17,11 @@ export interface RouteConfig {
 
 export const ROUTE_CONFIGS: RouteConfig[] = [
   {
-    key: "system-info",
+    key: "user-center",
     path: "/",
-    label: "用户信息",
-    iconName: "SettingOutlined",
-    component: UserInfo,
+    label: "用户中心",
+    iconName: "UserOutlined",
+    component: UserCenter,
     isMenu: true,
     requiresAuth: true,
   },
