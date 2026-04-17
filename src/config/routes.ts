@@ -3,6 +3,9 @@ import PerformanceMonitor from "../pages/PerformanceMonitor";
 import Member from "../pages/login/member";
 import CommunityStaff from "../pages/login/community-staff";
 import PlatformStaff from "../pages/login/platform-staff";
+import NotFound from "../layouts/Error/404";
+
+import { SubjectType } from "../api/api_client";
 
 export interface RouteConfig {
   key: string;
@@ -13,6 +16,7 @@ export interface RouteConfig {
   isMenu: boolean;
   useLayout?: boolean;
   requiresAuth?: boolean;
+  userTypes?: SubjectType[];
 }
 
 export const ROUTE_CONFIGS: RouteConfig[] = [
@@ -24,6 +28,11 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
     component: UserCenter,
     isMenu: true,
     requiresAuth: true,
+    userTypes: [
+      SubjectType.Member,
+      SubjectType.Community_staff,
+      SubjectType.Platform_staff,
+    ],
   },
   {
     key: "performance-monitor",
@@ -33,6 +42,7 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
     component: PerformanceMonitor,
     isMenu: true,
     requiresAuth: true,
+    userTypes: [SubjectType.Community_staff, SubjectType.Platform_staff],
   },
   {
     key: "member-login",
@@ -60,6 +70,16 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
     label: "平台员工登录",
     iconName: "UserOutlined",
     component: PlatformStaff,
+    isMenu: false,
+    useLayout: false,
+    requiresAuth: false,
+  },
+  {
+    key: "not-found",
+    path: "*",
+    label: "404 Not Found",
+    iconName: "ErrorOutlined",
+    component: NotFound,
     isMenu: false,
     useLayout: false,
     requiresAuth: false,

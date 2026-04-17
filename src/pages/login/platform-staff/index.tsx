@@ -67,7 +67,7 @@ const PlatformStaff: React.FC = () => {
       // 登录成功后的跳转逻辑
       setTimeout(() => {
         navigate(from, { replace: true });
-      }, 1000);
+      }, 2000);
     } else if (result?.requiresMfa) {
       // 如果检测到MFA开启，强制要求验证码
       setUseOtp(true);

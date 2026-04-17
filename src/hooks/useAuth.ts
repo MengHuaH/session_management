@@ -1,15 +1,17 @@
 import { useState, useCallback } from "react";
 import { message } from "antd";
 import {
-  AuthControllerClient,
   AuthMemberDto,
   AuthCommunityStaffDto,
   AuthPlatformStaffDto,
-  OtpControllerClient,
   SendOtpDto,
   SubjectType,
-  MfaControllerClient,
 } from "../api/api_client";
+import {
+  AuthControllerClientWrapper,
+  MfaControllerClientWrapper,
+  OtpControllerClientWrapper,
+} from "../api/interceptor";
 
 export interface LoginParams {
   phone: string;
@@ -34,7 +36,7 @@ export interface UseAuthReturn {
   loading: boolean;
   login: (params: LoginParams) => Promise<LoginResponse | null>;
   sendOtp: (params: SendOtpParams) => Promise<boolean>;
-  logout: () => void;
+  logout: () => Promise<boolean>;
   isAuthenticated: boolean;
   token: string | null;
   userId: string | null;
@@ -86,7 +88,7 @@ export const useAuth = (): UseAuthReturn => {
       setLoading(true);
 
       try {
-        const authClient = new AuthControllerClient();
+        const authClient = new AuthControllerClientWrapper().getClient();
         const userType = params.userType || SubjectType.Member;
 
         var response;
@@ -174,20 +176,27 @@ export const useAuth = (): UseAuthReturn => {
     [],
   );
 
-  const logout = useCallback(() => {
-    setToken(null);
-    setIsAuthenticated(false);
-    localStorage.removeItem("auth_token");
-    // 清除userId和userType
-    localStorage.removeItem("user_id");
-    localStorage.removeItem("user_type");
-    message.success("已退出登录");
+  const logout = useCallback(async (): Promise<boolean> => {
+    try {
+      setToken(null);
+      setIsAuthenticated(false);
+      localStorage.removeItem("auth_token");
+      // 清除userId和userType
+      localStorage.removeItem("user_id");
+      localStorage.removeItem("user_type");
+
+      message.success("已退出登录");
+      return true;
+    } catch (error) {
+      message.error("退出登录失败");
+      return false;
+    }
   }, []);
 
   const sendOtp = useCallback(
     async (params: SendOtpParams): Promise<boolean> => {
       try {
-        const otpClient = new OtpControllerClient();
+        const otpClient = new OtpControllerClientWrapper().getClient();
         const otpData = new SendOtpDto({
           phone: params.phone,
           subjectType: params.subjectType || "member",
@@ -229,7 +238,7 @@ export const useAuth = (): UseAuthReturn => {
   const checkMfaStatus = useCallback(async (): Promise<boolean> => {
     try {
       // 使用MfaController检查MFA状态
-      const mfaClient = new MfaControllerClient();
+      const mfaClient = new MfaControllerClientWrapper().getClient();
 
       // 调用获取MFA状态的API
       // 注意：这个API可能需要用户已登录才能调用

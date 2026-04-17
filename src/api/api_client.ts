@@ -19,31 +19,7 @@ export class AuthControllerClient {
     baseUrl?: string,
     http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> },
   ) {
-    // 创建带token拦截器的fetch函数
-    const fetchWithToken = async (
-      url: RequestInfo,
-      init?: RequestInit,
-    ): Promise<Response> => {
-      // 获取当前token
-      const token = localStorage.getItem("auth_token");
-      console.log(token);
-      // 复制原始配置
-      const modifiedInit: RequestInit = { ...init };
-
-      // 添加Authorization头（如果存在token且不是登录请求）
-      if (token && !url.toString().includes("/api/auth/")) {
-        modifiedInit.headers = {
-          ...modifiedInit.headers,
-          Authorization: `Bearer ${token}`,
-        };
-      }
-
-      // 使用提供的http或默认的fetch
-      const actualFetch = http?.fetch || (window as any).fetch;
-      return actualFetch(url, modifiedInit);
-    };
-
-    this.http = { fetch: fetchWithToken };
+    this.http = http ? http : (window as any);
     this.baseUrl = baseUrl ?? "";
   }
 
@@ -77,7 +53,7 @@ export class AuthControllerClient {
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 200 || status === 201) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
       return response.text().then((_responseText) => {
         let result200: any = null;
         let resultData200 =
@@ -87,6 +63,23 @@ export class AuthControllerClient {
         result200 = resultData200 !== undefined ? resultData200 : (null as any);
 
         return result200;
+      });
+    } else if (status === 201) {
+      return response.text().then((_responseText) => {
+        let result201: any = null;
+        let resultData201 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+
+        return throwException(
+          "\u4f1a\u5458\u767b\u5f55\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+          result201,
+        );
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -133,7 +126,7 @@ export class AuthControllerClient {
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 200 || status === 201) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
       return response.text().then((_responseText) => {
         let result200: any = null;
         let resultData200 =
@@ -144,55 +137,21 @@ export class AuthControllerClient {
 
         return result200;
       });
-    } else if (status === 202) {
+    } else if (status === 201) {
       return response.text().then((_responseText) => {
-        let result202: any = null;
-        let resultData202 =
+        let result201: any = null;
+        let resultData201 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result202 = resultData202 !== undefined ? resultData202 : (null as any);
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
 
         return throwException(
-          "\u9700\u8981\u8fdb\u884cMFA\u9a8c\u8bc1",
+          "\u793e\u533a\u5458\u5de5\u767b\u5f55\u6210\u529f",
           status,
           _responseText,
           _headers,
-          result202,
-        );
-      });
-    } else if (status === 400) {
-      return response.text().then((_responseText) => {
-        let result400: any = null;
-        let resultData400 =
-          _responseText === ""
-            ? null
-            : JSON.parse(_responseText, this.jsonParseReviver);
-        result400 = resultData400 !== undefined ? resultData400 : (null as any);
-
-        return throwException(
-          "\u8bf7\u6c42\u53c2\u6570\u9519\u8bef",
-          status,
-          _responseText,
-          _headers,
-          result400,
-        );
-      });
-    } else if (status === 404) {
-      return response.text().then((_responseText) => {
-        let result404: any = null;
-        let resultData404 =
-          _responseText === ""
-            ? null
-            : JSON.parse(_responseText, this.jsonParseReviver);
-        result404 = resultData404 !== undefined ? resultData404 : (null as any);
-
-        return throwException(
-          "\u793e\u533a\u5458\u5de5\u4e0d\u5b58\u5728",
-          status,
-          _responseText,
-          _headers,
-          result404,
+          result201,
         );
       });
     } else if (status !== 200 && status !== 204) {
@@ -212,7 +171,7 @@ export class AuthControllerClient {
    * 平台员工登录
    * @return 平台员工登录成功
    */
-  loginPlatformStaff(body: AuthPlatformStaffDto): Promise<Anonymous8> {
+  loginPlatformStaff(body: AuthPlatformStaffDto): Promise<Anonymous5> {
     let url_ = this.baseUrl + "/api/auth/platform-staff";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -232,13 +191,13 @@ export class AuthControllerClient {
     });
   }
 
-  protected processLoginPlatformStaff(response: Response): Promise<Anonymous8> {
+  protected processLoginPlatformStaff(response: Response): Promise<Anonymous5> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 200 || status === 201) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
       return response.text().then((_responseText) => {
         let result200: any = null;
         let resultData200 =
@@ -249,55 +208,21 @@ export class AuthControllerClient {
 
         return result200;
       });
-    } else if (status === 202) {
+    } else if (status === 201) {
       return response.text().then((_responseText) => {
-        let result202: any = null;
-        let resultData202 =
+        let result201: any = null;
+        let resultData201 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result202 = resultData202 !== undefined ? resultData202 : (null as any);
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
 
         return throwException(
-          "\u9700\u8981\u8fdb\u884cMFA\u9a8c\u8bc1",
+          "\u5e73\u53f0\u5458\u5de5\u767b\u5f55\u6210\u529f",
           status,
           _responseText,
           _headers,
-          result202,
-        );
-      });
-    } else if (status === 400) {
-      return response.text().then((_responseText) => {
-        let result400: any = null;
-        let resultData400 =
-          _responseText === ""
-            ? null
-            : JSON.parse(_responseText, this.jsonParseReviver);
-        result400 = resultData400 !== undefined ? resultData400 : (null as any);
-
-        return throwException(
-          "\u8bf7\u6c42\u53c2\u6570\u9519\u8bef",
-          status,
-          _responseText,
-          _headers,
-          result400,
-        );
-      });
-    } else if (status === 404) {
-      return response.text().then((_responseText) => {
-        let result404: any = null;
-        let resultData404 =
-          _responseText === ""
-            ? null
-            : JSON.parse(_responseText, this.jsonParseReviver);
-        result404 = resultData404 !== undefined ? resultData404 : (null as any);
-
-        return throwException(
-          "\u5e73\u53f0\u5458\u5de5\u4e0d\u5b58\u5728",
-          status,
-          _responseText,
-          _headers,
-          result404,
+          result201,
         );
       });
     } else if (status !== 200 && status !== 204) {
@@ -310,7 +235,7 @@ export class AuthControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous8>(null as any);
+    return Promise.resolve<Anonymous5>(null as any);
   }
 
   /**
@@ -393,7 +318,7 @@ export class MfaControllerClient {
    * 获取MFA状态
    * @return 获取成功
    */
-  getMfaStatus(): Promise<Anonymous13> {
+  getMfaStatus(): Promise<Anonymous7> {
     let url_ = this.baseUrl + "/api/mfa/status";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -409,7 +334,7 @@ export class MfaControllerClient {
     });
   }
 
-  protected processGetMfaStatus(response: Response): Promise<Anonymous13> {
+  protected processGetMfaStatus(response: Response): Promise<Anonymous7> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -436,7 +361,7 @@ export class MfaControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous13>(null as any);
+    return Promise.resolve<Anonymous7>(null as any);
   }
 
   /**
@@ -688,7 +613,7 @@ export class MembersControllerClient {
    * 创建会员
    * @return 会员创建成功
    */
-  create(body: CreateMemberDto): Promise<Member> {
+  create(body: CreateMemberDto): Promise<Anonymous8> {
     let url_ = this.baseUrl + "/api/members";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -708,21 +633,39 @@ export class MembersControllerClient {
     });
   }
 
-  protected processCreate(response: Response): Promise<Member> {
+  protected processCreate(response: Response): Promise<Anonymous8> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 201) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
+      return response.text().then((_responseText) => {
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
+        return result200;
+      });
+    } else if (status === 201) {
       return response.text().then((_responseText) => {
         let result201: any = null;
         let resultData201 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result201 = Member.fromJS(resultData201);
-        return result201;
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+
+        return throwException(
+          "\u4f1a\u5458\u521b\u5efa\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+          result201,
+        );
       });
     } else if (status === 400) {
       return response.text().then((_responseText) => {
@@ -752,7 +695,7 @@ export class MembersControllerClient {
         );
       });
     }
-    return Promise.resolve<Member>(null as any);
+    return Promise.resolve<Anonymous8>(null as any);
   }
 
   /**
@@ -1064,7 +1007,7 @@ export class MembersControllerClient {
    * 绑定会员密钥
    * @return 会员密钥绑定成功
    */
-  bindPasskey(id: string, body: BindPasskeyMemberDto): Promise<Member> {
+  bindPasskey(id: string, body: BindPasskeyMemberDto): Promise<Anonymous10> {
     let url_ = this.baseUrl + "/api/members/{id}/bindpasskey";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1087,21 +1030,39 @@ export class MembersControllerClient {
     });
   }
 
-  protected processBindPasskey(response: Response): Promise<Member> {
+  protected processBindPasskey(response: Response): Promise<Anonymous10> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 200) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
       return response.text().then((_responseText) => {
         let result200: any = null;
         let resultData200 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result200 = Member.fromJS(resultData200);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
         return result200;
+      });
+    } else if (status === 201) {
+      return response.text().then((_responseText) => {
+        let result201: any = null;
+        let resultData201 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+
+        return throwException(
+          "\u4f1a\u5458\u5bc6\u94a5\u7ed1\u5b9a\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+          result201,
+        );
       });
     } else if (status === 404) {
       return response.text().then((_responseText) => {
@@ -1131,7 +1092,7 @@ export class MembersControllerClient {
         );
       });
     }
-    return Promise.resolve<Member>(null as any);
+    return Promise.resolve<Anonymous10>(null as any);
   }
 }
 
@@ -1155,7 +1116,7 @@ export class CommunityStaffsControllerClient {
    * 创建社区员工
    * @return 社区员工创建成功
    */
-  create(body: CreateCommunityStaffDto): Promise<CommunityStaff> {
+  create(body: CreateCommunityStaffDto): Promise<Anonymous12> {
     let url_ = this.baseUrl + "/api/community-staffs";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -1175,21 +1136,39 @@ export class CommunityStaffsControllerClient {
     });
   }
 
-  protected processCreate(response: Response): Promise<CommunityStaff> {
+  protected processCreate(response: Response): Promise<Anonymous12> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 201) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
+      return response.text().then((_responseText) => {
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
+        return result200;
+      });
+    } else if (status === 201) {
       return response.text().then((_responseText) => {
         let result201: any = null;
         let resultData201 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result201 = CommunityStaff.fromJS(resultData201);
-        return result201;
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+
+        return throwException(
+          "\u793e\u533a\u5458\u5de5\u521b\u5efa\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+          result201,
+        );
       });
     } else if (status === 400) {
       return response.text().then((_responseText) => {
@@ -1219,7 +1198,7 @@ export class CommunityStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<CommunityStaff>(null as any);
+    return Promise.resolve<Anonymous12>(null as any);
   }
 
   /**
@@ -1324,7 +1303,7 @@ export class CommunityStaffsControllerClient {
    * 获取社区员工详情
    * @return 获取社区员工详情成功
    */
-  findOne(id: string): Promise<Anonymous14> {
+  findOne(id: string): Promise<CommunityStaff> {
     let url_ = this.baseUrl + "/api/community-staffs/{id}";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1343,7 +1322,7 @@ export class CommunityStaffsControllerClient {
     });
   }
 
-  protected processFindOne(response: Response): Promise<Anonymous14> {
+  protected processFindOne(response: Response): Promise<CommunityStaff> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1356,9 +1335,17 @@ export class CommunityStaffsControllerClient {
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result200 = resultData200 !== undefined ? resultData200 : (null as any);
-
+        result200 = CommunityStaff.fromJS(resultData200);
         return result200;
+      });
+    } else if (status === 404) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u83b7\u53d6\u793e\u533a\u5458\u5de5\u8be6\u60c5\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+        );
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -1370,14 +1357,14 @@ export class CommunityStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous14>(null as any);
+    return Promise.resolve<CommunityStaff>(null as any);
   }
 
   /**
    * 更新社区员工信息
-   * @return 社区员工信息更新成功
+   * @return 社区员工更新成功
    */
-  update(id: string, body: UpdateCommunityStaffDto): Promise<void> {
+  update(id: string, body: UpdateCommunityStaffDto): Promise<CommunityStaff> {
     let url_ = this.baseUrl + "/api/community-staffs/{id}";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1391,6 +1378,7 @@ export class CommunityStaffsControllerClient {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
     };
 
@@ -1399,7 +1387,7 @@ export class CommunityStaffsControllerClient {
     });
   }
 
-  protected processUpdate(response: Response): Promise<void> {
+  protected processUpdate(response: Response): Promise<CommunityStaff> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1407,7 +1395,31 @@ export class CommunityStaffsControllerClient {
     }
     if (status === 200) {
       return response.text().then((_responseText) => {
-        return;
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = CommunityStaff.fromJS(resultData200);
+        return result200;
+      });
+    } else if (status === 404) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u793e\u533a\u5458\u5de5\u4e0d\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
+      });
+    } else if (status === 409) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u624b\u673a\u53f7\u5df2\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -1419,7 +1431,7 @@ export class CommunityStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<void>(null as any);
+    return Promise.resolve<CommunityStaff>(null as any);
   }
 
   /**
@@ -1449,9 +1461,18 @@ export class CommunityStaffsControllerClient {
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 200) {
+    if (status === 204) {
       return response.text().then((_responseText) => {
         return;
+      });
+    } else if (status === 404) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u793e\u533a\u5458\u5de5\u4e0d\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -1470,7 +1491,10 @@ export class CommunityStaffsControllerClient {
    * 绑定社区员工密钥
    * @return 社区员工密钥绑定成功
    */
-  bindPasskey(id: string, body: BindPasskeyCommunityStaffDto): Promise<void> {
+  bindPasskey(
+    id: string,
+    body: BindPasskeyCommunityStaffDto,
+  ): Promise<Anonymous14> {
     let url_ = this.baseUrl + "/api/community-staffs/{id}/bindpasskey";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1484,6 +1508,7 @@ export class CommunityStaffsControllerClient {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
     };
 
@@ -1492,15 +1517,57 @@ export class CommunityStaffsControllerClient {
     });
   }
 
-  protected processBindPasskey(response: Response): Promise<void> {
+  protected processBindPasskey(response: Response): Promise<Anonymous14> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 200) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
       return response.text().then((_responseText) => {
-        return;
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
+        return result200;
+      });
+    } else if (status === 201) {
+      return response.text().then((_responseText) => {
+        let result201: any = null;
+        let resultData201 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+
+        return throwException(
+          "\u793e\u533a\u5458\u5de5\u5bc6\u94a5\u7ed1\u5b9a\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+          result201,
+        );
+      });
+    } else if (status === 404) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u793e\u533a\u5458\u5de5\u4e0d\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
+      });
+    } else if (status === 409) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u793e\u533a\u5458\u5de5\u5bc6\u94a5\u7ed1\u5b9a\u5931\u8d25",
+          status,
+          _responseText,
+          _headers,
+        );
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -1512,7 +1579,7 @@ export class CommunityStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<void>(null as any);
+    return Promise.resolve<Anonymous14>(null as any);
   }
 }
 
@@ -1535,7 +1602,7 @@ export class PlatformStaffsControllerClient {
   /**
    * @return 平台员工创建成功
    */
-  create(body: CreatePlatformStaffDto): Promise<PlatformStaff> {
+  create(body: CreatePlatformStaffDto): Promise<Anonymous16> {
     let url_ = this.baseUrl + "/api/platform-staffs";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -1555,21 +1622,39 @@ export class PlatformStaffsControllerClient {
     });
   }
 
-  protected processCreate(response: Response): Promise<PlatformStaff> {
+  protected processCreate(response: Response): Promise<Anonymous16> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 201) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
+      return response.text().then((_responseText) => {
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
+        return result200;
+      });
+    } else if (status === 201) {
       return response.text().then((_responseText) => {
         let result201: any = null;
         let resultData201 =
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result201 = PlatformStaff.fromJS(resultData201);
-        return result201;
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+
+        return throwException(
+          "\u5e73\u53f0\u5458\u5de5\u521b\u5efa\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+          result201,
+        );
       });
     } else if (status === 400) {
       return response.text().then((_responseText) => {
@@ -1599,7 +1684,7 @@ export class PlatformStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<PlatformStaff>(null as any);
+    return Promise.resolve<Anonymous16>(null as any);
   }
 
   /**
@@ -1702,9 +1787,9 @@ export class PlatformStaffsControllerClient {
 
   /**
    * 获取平台员工详情
-   * @return 获取平台员工详情成功
+   * @return 平台员工获取详情成功
    */
-  findOne(id: string): Promise<Anonymous15> {
+  findOne(id: string): Promise<PlatformStaff> {
     let url_ = this.baseUrl + "/api/platform-staffs/{id}";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1723,7 +1808,7 @@ export class PlatformStaffsControllerClient {
     });
   }
 
-  protected processFindOne(response: Response): Promise<Anonymous15> {
+  protected processFindOne(response: Response): Promise<PlatformStaff> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1736,9 +1821,17 @@ export class PlatformStaffsControllerClient {
           _responseText === ""
             ? null
             : JSON.parse(_responseText, this.jsonParseReviver);
-        result200 = resultData200 !== undefined ? resultData200 : (null as any);
-
+        result200 = PlatformStaff.fromJS(resultData200);
         return result200;
+      });
+    } else if (status === 404) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u5e73\u53f0\u5458\u5de5\u4e0d\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -1750,14 +1843,14 @@ export class PlatformStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous15>(null as any);
+    return Promise.resolve<PlatformStaff>(null as any);
   }
 
   /**
    * 更新平台员工信息
-   * @return 平台员工信息更新成功
+   * @return 平台员工更新成功
    */
-  update(id: string, body: UpdatePlatformStaffDto): Promise<void> {
+  update(id: string, body: UpdatePlatformStaffDto): Promise<PlatformStaff> {
     let url_ = this.baseUrl + "/api/platform-staffs/{id}";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1771,6 +1864,7 @@ export class PlatformStaffsControllerClient {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
     };
 
@@ -1779,7 +1873,7 @@ export class PlatformStaffsControllerClient {
     });
   }
 
-  protected processUpdate(response: Response): Promise<void> {
+  protected processUpdate(response: Response): Promise<PlatformStaff> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1787,7 +1881,31 @@ export class PlatformStaffsControllerClient {
     }
     if (status === 200) {
       return response.text().then((_responseText) => {
-        return;
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = PlatformStaff.fromJS(resultData200);
+        return result200;
+      });
+    } else if (status === 404) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u5e73\u53f0\u5458\u5de5\u4e0d\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
+      });
+    } else if (status === 409) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u624b\u673a\u53f7\u5df2\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -1799,7 +1917,7 @@ export class PlatformStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<void>(null as any);
+    return Promise.resolve<PlatformStaff>(null as any);
   }
 
   /**
@@ -1833,6 +1951,15 @@ export class PlatformStaffsControllerClient {
       return response.text().then((_responseText) => {
         return;
       });
+    } else if (status === 404) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u5e73\u53f0\u5458\u5de5\u4e0d\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
+      });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
         return throwException(
@@ -1850,7 +1977,10 @@ export class PlatformStaffsControllerClient {
    * 绑定平台员工密钥
    * @return 平台员工密钥绑定成功
    */
-  bindPasskey(id: string, body: BindPasskeyPlatformStaffDto): Promise<void> {
+  bindPasskey(
+    id: string,
+    body: BindPasskeyPlatformStaffDto,
+  ): Promise<Anonymous18> {
     let url_ = this.baseUrl + "/api/platform-staffs/{id}/bind-passkey";
     if (id === undefined || id === null)
       throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -1864,6 +1994,7 @@ export class PlatformStaffsControllerClient {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
     };
 
@@ -1872,15 +2003,57 @@ export class PlatformStaffsControllerClient {
     });
   }
 
-  protected processBindPasskey(response: Response): Promise<void> {
+  protected processBindPasskey(response: Response): Promise<Anonymous18> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 200) {
+    if (status === 200 || status === 201 || status === 202 || status === 204) {
       return response.text().then((_responseText) => {
-        return;
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
+        return result200;
+      });
+    } else if (status === 201) {
+      return response.text().then((_responseText) => {
+        let result201: any = null;
+        let resultData201 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result201 = resultData201 !== undefined ? resultData201 : (null as any);
+
+        return throwException(
+          "\u5e73\u53f0\u5458\u5de5\u5bc6\u94a5\u7ed1\u5b9a\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+          result201,
+        );
+      });
+    } else if (status === 404) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u5e73\u53f0\u5458\u5de5\u4e0d\u5b58\u5728",
+          status,
+          _responseText,
+          _headers,
+        );
+      });
+    } else if (status === 409) {
+      return response.text().then((_responseText) => {
+        return throwException(
+          "\u5bc6\u94a5\u5df2\u88ab\u7ed1\u5b9a",
+          status,
+          _responseText,
+          _headers,
+        );
       });
     } else if (status !== 200 && status !== 204) {
       return response.text().then((_responseText) => {
@@ -1892,7 +2065,7 @@ export class PlatformStaffsControllerClient {
         );
       });
     }
-    return Promise.resolve<void>(null as any);
+    return Promise.resolve<Anonymous18>(null as any);
   }
 }
 
@@ -1916,7 +2089,7 @@ export class OtpControllerClient {
    * 发送OTP验证码
    * @return 验证码发送成功
    */
-  sendOtp(body: SendOtpDto): Promise<Anonymous16> {
+  sendOtp(body: SendOtpDto): Promise<Anonymous20> {
     let url_ = this.baseUrl + "/api/otp/send";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -1936,7 +2109,7 @@ export class OtpControllerClient {
     });
   }
 
-  protected processSendOtp(response: Response): Promise<Anonymous16> {
+  protected processSendOtp(response: Response): Promise<Anonymous20> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -1981,7 +2154,7 @@ export class OtpControllerClient {
         );
       });
     }
-    return Promise.resolve<Anonymous16>(null as any);
+    return Promise.resolve<Anonymous20>(null as any);
   }
 
   /**
@@ -4845,7 +5018,7 @@ export interface IAnonymous5 {
 
 export class Anonymous6 implements IAnonymous6 {
   code?: any;
-  data?: any;
+  data?: PlatformStaff;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -4867,7 +5040,9 @@ export class Anonymous6 implements IAnonymous6 {
         if (_data.hasOwnProperty(property)) this[property] = _data[property];
       }
       this.code = _data["code"];
-      this.data = _data["data"];
+      this.data = _data["data"]
+        ? PlatformStaff.fromJS(_data["data"])
+        : (undefined as any);
       this.message = _data["message"];
       this.requestId = _data["requestId"];
       this.timestamp = _data["timestamp"];
@@ -4887,7 +5062,7 @@ export class Anonymous6 implements IAnonymous6 {
       if (this.hasOwnProperty(property)) data[property] = this[property];
     }
     data["code"] = this.code;
-    data["data"] = this.data;
+    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
     data["message"] = this.message;
     data["requestId"] = this.requestId;
     data["timestamp"] = this.timestamp;
@@ -4897,7 +5072,7 @@ export class Anonymous6 implements IAnonymous6 {
 
 export interface IAnonymous6 {
   code?: any;
-  data?: any;
+  data?: PlatformStaff;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -5031,7 +5206,7 @@ export interface IAnonymous8 {
 
 export class Anonymous9 implements IAnonymous9 {
   code?: any;
-  data?: PlatformStaff;
+  data?: Member;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -5054,7 +5229,7 @@ export class Anonymous9 implements IAnonymous9 {
       }
       this.code = _data["code"];
       this.data = _data["data"]
-        ? PlatformStaff.fromJS(_data["data"])
+        ? Member.fromJS(_data["data"])
         : (undefined as any);
       this.message = _data["message"];
       this.requestId = _data["requestId"];
@@ -5085,7 +5260,7 @@ export class Anonymous9 implements IAnonymous9 {
 
 export interface IAnonymous9 {
   code?: any;
-  data?: PlatformStaff;
+  data?: Member;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -5157,7 +5332,7 @@ export interface IAnonymous10 {
 
 export class Anonymous11 implements IAnonymous11 {
   code?: any;
-  data?: any;
+  data?: Member;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -5179,7 +5354,9 @@ export class Anonymous11 implements IAnonymous11 {
         if (_data.hasOwnProperty(property)) this[property] = _data[property];
       }
       this.code = _data["code"];
-      this.data = _data["data"];
+      this.data = _data["data"]
+        ? Member.fromJS(_data["data"])
+        : (undefined as any);
       this.message = _data["message"];
       this.requestId = _data["requestId"];
       this.timestamp = _data["timestamp"];
@@ -5199,7 +5376,7 @@ export class Anonymous11 implements IAnonymous11 {
       if (this.hasOwnProperty(property)) data[property] = this[property];
     }
     data["code"] = this.code;
-    data["data"] = this.data;
+    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
     data["message"] = this.message;
     data["requestId"] = this.requestId;
     data["timestamp"] = this.timestamp;
@@ -5209,7 +5386,7 @@ export class Anonymous11 implements IAnonymous11 {
 
 export interface IAnonymous11 {
   code?: any;
-  data?: any;
+  data?: Member;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -5281,68 +5458,6 @@ export interface IAnonymous12 {
 
 export class Anonymous13 implements IAnonymous13 {
   code?: any;
-  data?: any;
-  message?: any;
-  requestId?: any;
-  timestamp?: any;
-
-  [key: string]: any;
-
-  constructor(data?: IAnonymous13) {
-    if (data) {
-      for (var property in data) {
-        if (data.hasOwnProperty(property))
-          (this as any)[property] = (data as any)[property];
-      }
-    }
-  }
-
-  init(_data?: any) {
-    if (_data) {
-      for (var property in _data) {
-        if (_data.hasOwnProperty(property)) this[property] = _data[property];
-      }
-      this.code = _data["code"];
-      this.data = _data["data"];
-      this.message = _data["message"];
-      this.requestId = _data["requestId"];
-      this.timestamp = _data["timestamp"];
-    }
-  }
-
-  static fromJS(data: any): Anonymous13 {
-    data = typeof data === "object" ? data : {};
-    let result = new Anonymous13();
-    result.init(data);
-    return result;
-  }
-
-  toJSON(data?: any) {
-    data = typeof data === "object" ? data : {};
-    for (var property in this) {
-      if (this.hasOwnProperty(property)) data[property] = this[property];
-    }
-    data["code"] = this.code;
-    data["data"] = this.data;
-    data["message"] = this.message;
-    data["requestId"] = this.requestId;
-    data["timestamp"] = this.timestamp;
-    return data;
-  }
-}
-
-export interface IAnonymous13 {
-  code?: any;
-  data?: any;
-  message?: any;
-  requestId?: any;
-  timestamp?: any;
-
-  [key: string]: any;
-}
-
-export class Anonymous14 implements IAnonymous14 {
-  code?: any;
   data?: CommunityStaff;
   message?: any;
   requestId?: any;
@@ -5350,7 +5465,7 @@ export class Anonymous14 implements IAnonymous14 {
 
   [key: string]: any;
 
-  constructor(data?: IAnonymous14) {
+  constructor(data?: IAnonymous13) {
     if (data) {
       for (var property in data) {
         if (data.hasOwnProperty(property))
@@ -5374,9 +5489,9 @@ export class Anonymous14 implements IAnonymous14 {
     }
   }
 
-  static fromJS(data: any): Anonymous14 {
+  static fromJS(data: any): Anonymous13 {
     data = typeof data === "object" ? data : {};
-    let result = new Anonymous14();
+    let result = new Anonymous13();
     result.init(data);
     return result;
   }
@@ -5395,7 +5510,7 @@ export class Anonymous14 implements IAnonymous14 {
   }
 }
 
-export interface IAnonymous14 {
+export interface IAnonymous13 {
   code?: any;
   data?: CommunityStaff;
   message?: any;
@@ -5405,9 +5520,71 @@ export interface IAnonymous14 {
   [key: string]: any;
 }
 
+export class Anonymous14 implements IAnonymous14 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous14) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous14 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous14();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous14 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
 export class Anonymous15 implements IAnonymous15 {
   code?: any;
-  data?: PlatformStaff;
+  data?: CommunityStaff;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -5430,7 +5607,7 @@ export class Anonymous15 implements IAnonymous15 {
       }
       this.code = _data["code"];
       this.data = _data["data"]
-        ? PlatformStaff.fromJS(_data["data"])
+        ? CommunityStaff.fromJS(_data["data"])
         : (undefined as any);
       this.message = _data["message"];
       this.requestId = _data["requestId"];
@@ -5461,7 +5638,7 @@ export class Anonymous15 implements IAnonymous15 {
 
 export interface IAnonymous15 {
   code?: any;
-  data?: PlatformStaff;
+  data?: CommunityStaff;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -5471,7 +5648,7 @@ export interface IAnonymous15 {
 
 export class Anonymous16 implements IAnonymous16 {
   code?: any;
-  data?: string;
+  data?: any;
   message?: any;
   requestId?: any;
   timestamp?: any;
@@ -5522,6 +5699,258 @@ export class Anonymous16 implements IAnonymous16 {
 }
 
 export interface IAnonymous16 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous17 implements IAnonymous17 {
+  code?: any;
+  data?: PlatformStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous17) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"]
+        ? PlatformStaff.fromJS(_data["data"])
+        : (undefined as any);
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous17 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous17();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous17 {
+  code?: any;
+  data?: PlatformStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous18 implements IAnonymous18 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous18) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous18 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous18();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous18 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous19 implements IAnonymous19 {
+  code?: any;
+  data?: PlatformStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous19) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"]
+        ? PlatformStaff.fromJS(_data["data"])
+        : (undefined as any);
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous19 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous19();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data ? this.data.toJSON() : (undefined as any);
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous19 {
+  code?: any;
+  data?: PlatformStaff;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+}
+
+export class Anonymous20 implements IAnonymous20 {
+  code?: any;
+  data?: string;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous20) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous20 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous20();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous20 {
   code?: any;
   data?: string;
   message?: any;

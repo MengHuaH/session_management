@@ -8,6 +8,7 @@ import {
   VideoCameraOutlined,
   UserOutlined,
 } from "@ant-design/icons";
+import { SubjectType } from "../../api/api_client";
 
 const Navigation: React.FC = () => {
   const navigate = useNavigate();
@@ -20,13 +21,15 @@ const Navigation: React.FC = () => {
     UserOutlined: <UserOutlined />,
   };
 
-  const menuItems = ROUTE_CONFIGS.filter((route) => route.isMenu).map(
-    (route) => ({
-      key: route.path,
-      icon: iconMap[route.iconName as keyof typeof iconMap],
-      label: route.label,
-    }),
-  );
+  const userType = localStorage.getItem("user_type") as SubjectType;
+
+  const menuItems = ROUTE_CONFIGS.filter(
+    (route) => route.isMenu && route.userTypes?.includes(userType),
+  ).map((route) => ({
+    key: route.path,
+    icon: iconMap[route.iconName as keyof typeof iconMap],
+    label: route.label,
+  }));
 
   const handleMenuClick = ({ key }: { key: string }) => {
     navigate(key);

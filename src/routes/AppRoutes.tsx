@@ -11,7 +11,10 @@ const AppRoutes: React.FC = () => {
           key={route.key}
           path={route.path}
           element={
-            <AuthGuard requiresAuth={route.requiresAuth}>
+            <AuthGuard
+              requiresAuth={route.requiresAuth}
+              userTypes={route.userTypes}
+            >
               <route.component />
             </AuthGuard>
           }
