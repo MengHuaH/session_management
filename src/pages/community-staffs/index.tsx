@@ -16,26 +16,24 @@ const CommunityStaffs: React.FC = () => {
   };
   return (
     <FilterProvider>
-      <Space orientation="vertical">
-        <Card
-          title="社区员工列表"
-          extra={
-            <Button
-              type="primary"
-              onClick={() => {
-                setVisible(true);
-              }}
-            >
-              添加社区员工
-            </Button>
-          }
-        >
-          <Space orientation="vertical" size={50}>
-            <Params />
-            <Table />
-          </Space>
-        </Card>
-      </Space>
+      <Card
+        title="社区员工列表"
+        extra={
+          <Button
+            type="primary"
+            onClick={() => {
+              setVisible(true);
+            }}
+          >
+            添加社区员工
+          </Button>
+        }
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <Params />
+          <Table />
+        </div>
+      </Card>
       <AddModal visible={visible} onCancel={handleCancel} onOk={handleOk} />
     </FilterProvider>
   );

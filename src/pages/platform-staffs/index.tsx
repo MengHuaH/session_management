@@ -4,6 +4,7 @@ import Params from "./params";
 import Table from "./Table";
 import { FilterProvider } from "./context/FilterContext";
 import { Button } from "antd";
+import SystemSettings from "./systemSettings";
 import AddModal from "./addModal";
 
 const PlatformStaffs: React.FC = () => {
@@ -17,6 +18,9 @@ const PlatformStaffs: React.FC = () => {
   return (
     <FilterProvider>
       <Space orientation="vertical">
+        <Card title="系统设置">
+          <SystemSettings />
+        </Card>
         <Card
           title="平台员工列表"
           extra={
@@ -30,12 +34,13 @@ const PlatformStaffs: React.FC = () => {
             </Button>
           }
         >
-          <Space orientation="vertical" size={50}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <Params />
             <Table />
-          </Space>
+          </div>
         </Card>
       </Space>
+
       <AddModal visible={visible} onCancel={handleCancel} onOk={handleOk} />
     </FilterProvider>
   );

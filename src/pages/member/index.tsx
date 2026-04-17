@@ -7,14 +7,12 @@ import { FilterProvider } from "./context/FilterContext";
 const Member: React.FC = () => {
   return (
     <FilterProvider>
-      <Space orientation="vertical">
-        <Card title="会员列表" style={{ width: "100vh" }}>
-          <Space orientation="vertical" size={50}>
-            <Params />
-            <Table />
-          </Space>
-        </Card>
-      </Space>
+      <Card title="会员列表">
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <Params />
+          <Table />
+        </div>
+      </Card>
     </FilterProvider>
   );
 };
