@@ -1,12 +1,16 @@
 import React from "react";
 import { Card, Space } from "antd";
 import UserInfo from "./userInfo";
+import Sessions from "./sessions";
 
 const UserCenter: React.FC = () => {
   return (
-    <Space>
+    <Space direction="vertical">
       <Card>
         <UserInfo />
+      </Card>
+      <Card>
+        <Sessions />
       </Card>
     </Space>
   );

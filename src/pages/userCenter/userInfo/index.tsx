@@ -22,9 +22,6 @@ const UserInfo: React.FC = () => {
       new PlatformStaffsControllerClientWrapper().getClient();
     const communityStaffsResult =
       new CommunityStaffsControllerClientWrapper().getClient();
-    const userType = localStorage.getItem("user_type") as SubjectType;
-    const userId = localStorage.getItem("user_id");
-    console.log(userType, userId);
     if (!userType) {
       return;
     }
@@ -63,7 +60,6 @@ const UserInfo: React.FC = () => {
     const communityStaffsResult =
       new CommunityStaffsControllerClientWrapper().getClient();
     const passkey = navigator.userAgent;
-    console.log(passkey);
     switch (userType) {
       case SubjectType.Member:
         {
@@ -125,7 +121,6 @@ const UserInfo: React.FC = () => {
   useEffect(() => {
     const userType = localStorage.getItem("user_type") as SubjectType;
     const userId = localStorage.getItem("user_id");
-    console.log(userType, userId);
     if (!userType) {
       return;
     }

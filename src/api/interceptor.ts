@@ -122,6 +122,19 @@ export class CommunityStaffsControllerClientWrapper extends ApiClientWrapper<Com
   }
 }
 
+/**
+ * SessionsControllerClient包装器
+ */
+export class SessionsControllerClientWrapper extends ApiClientWrapper<SessionsControllerClient> {
+  constructor(baseUrl?: string) {
+    super(
+      new SessionsControllerClient(baseUrl, {
+        fetch: createFetchWithToken(),
+      }),
+    );
+  }
+}
+
 // 导入OpenAPI生成的类型
 import {
   AuthControllerClient,
@@ -130,4 +143,5 @@ import {
   MembersControllerClient,
   PlatformStaffsControllerClient,
   CommunityStaffsControllerClient,
+  SessionsControllerClient,
 } from "./api_client";
