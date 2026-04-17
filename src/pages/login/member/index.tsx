@@ -10,11 +10,14 @@ import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate, useLocation } from "react-router-dom";
 import LoginTemplate from "../../../components/LoginTemplate";
 import { SubjectType } from "../../../api/api_client";
+import AddModal from "./addModal";
 
 const Member: React.FC = () => {
   const [form] = Form.useForm();
   const [useOtp, setUseOtp] = useState(false);
   const [isMfaEnabled, setIsMfaEnabled] = useState(false);
+
+  const [visible, setVisible] = useState(false);
 
   const { loading, login, sendOtp, isAuthenticated, checkMfaStatus } =
     useAuth();
@@ -81,6 +84,13 @@ const Member: React.FC = () => {
 
     // 使用真实的API发送验证码
     await sendOtp({ phone });
+  };
+
+  const handleCancel = () => {
+    setVisible(false);
+  };
+  const handleOk = () => {
+    setVisible(false);
   };
 
   useEffect(() => {
@@ -199,10 +209,15 @@ const Member: React.FC = () => {
       </Form>
 
       <Space direction="vertical" className="w-full">
-        <Button type="link" className="w-full text-center p-0">
+        <Button
+          type="link"
+          className="w-full text-center p-0"
+          onClick={() => setVisible(true)}
+        >
           注册新会员
         </Button>
       </Space>
+      <AddModal visible={visible} onCancel={handleCancel} onOk={handleOk} />
     </LoginTemplate>
   );
 };

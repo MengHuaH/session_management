@@ -36,6 +36,8 @@ const AddModal: React.FC<AddModalProps> = ({ visible, onCancel, onOk }) => {
       open={visible}
       onCancel={onCancel}
       onOk={form.submit}
+      okText="注册"
+      cancelText="取消"
     >
       <Form
         form={form}
