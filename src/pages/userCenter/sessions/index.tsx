@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Card, Descriptions, Divider, Button, Space, message } from "antd";
-import { BindPasskeyMemberDto, SubjectType } from "../../../api/api_client";
-import { SessionsControllerClientWrapper } from "../../../api/interceptor";
+import { Space, message } from "antd";
+import {
+  SubjectType,
+  GetSessionsDto,
+  GetSessionsDtoSubjectType,
+} from "../../../api/api_client";
+import { authApiClient } from "../../../api/auth_client";
 
 const Sessions: React.FC = () => {
   const [userId, setUserId] = useState<string>();
@@ -9,10 +13,21 @@ const Sessions: React.FC = () => {
   const [sessions, setSessions] = useState<any>([]);
 
   const fetchSessions = async () => {
-    const sessionsResult = new SessionsControllerClientWrapper().getClient();
-    const result = (await sessionsResult.getMySessions()) as any;
+    const userType = localStorage.getItem(
+      "user_type",
+    ) as GetSessionsDtoSubjectType;
+    const userId = localStorage.getItem("user_id");
+    const req = new GetSessionsDto({
+      userId: userId || "",
+      subjectType: userType || GetSessionsDtoSubjectType.Member,
+      page: 1,
+      pageSize: 10,
+    });
+    const result = (await authApiClient.sessionsController_getMySessions(
+      req,
+    )) as any;
     console.log(result?.data);
-    setSessions(result);
+    setSessions(result?.data || []);
   };
 
   useEffect(() => {

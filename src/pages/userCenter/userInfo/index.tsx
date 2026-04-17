@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Card, Descriptions, Divider, Button, Space, message } from "antd";
-import { BindPasskeyMemberDto, SubjectType } from "../../../api/api_client";
-import {
-  MembersControllerClientWrapper,
-  PlatformStaffsControllerClientWrapper,
-  CommunityStaffsControllerClientWrapper,
-} from "../../../api/interceptor";
+import { Space, message } from "antd";
+import { SubjectType, BindPasskeyMemberDto } from "../../../api/api_client";
+import { authApiClient } from "../../../api/auth_client";
 import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { Descriptions, Button } from "antd";
 
 const UserInfo: React.FC = () => {
   const [userInfo, setUserInfo] = useState<any>({});
@@ -17,11 +14,6 @@ const UserInfo: React.FC = () => {
   const navigate = useNavigate();
 
   const fetchUserInfo = async () => {
-    const memberResult = new MembersControllerClientWrapper().getClient();
-    const platformStaffsResult =
-      new PlatformStaffsControllerClientWrapper().getClient();
-    const communityStaffsResult =
-      new CommunityStaffsControllerClientWrapper().getClient();
     if (!userType) {
       return;
     }
@@ -32,20 +24,26 @@ const UserInfo: React.FC = () => {
     switch (userType) {
       case SubjectType.Member:
         {
-          const result = await memberResult.findOne(userId);
-          setUserInfo(result.data);
-        }
-        break;
-      case SubjectType.Community_staff:
-        {
-          const result = await communityStaffsResult.findOne(userId);
-          setUserInfo(result.data);
+          const res = await authApiClient.membersController_findOne(
+            userId || "",
+          );
+          setUserInfo(res?.data || {});
         }
         break;
       case SubjectType.Platform_staff:
         {
-          const result = await platformStaffsResult.findOne(userId);
-          setUserInfo(result.data);
+          const res = await authApiClient.platformStaffsController_findOne(
+            userId || "",
+          );
+          setUserInfo(res?.data || {});
+        }
+        break;
+      case SubjectType.Community_staff:
+        {
+          const res = await authApiClient.communityStaffsController_findOne(
+            userId || "",
+          );
+          setUserInfo(res?.data || {});
         }
         break;
       default:
@@ -54,19 +52,14 @@ const UserInfo: React.FC = () => {
   };
 
   const bindPassKey = async () => {
-    const memberResult = new MembersControllerClientWrapper().getClient();
-    const platformStaffsResult =
-      new PlatformStaffsControllerClientWrapper().getClient();
-    const communityStaffsResult =
-      new CommunityStaffsControllerClientWrapper().getClient();
     const passkey = navigator.userAgent;
     switch (userType) {
       case SubjectType.Member:
         {
           const bindPasskeyMember = new BindPasskeyMemberDto();
           bindPasskeyMember.passkey = passkey;
-          await memberResult
-            .bindPasskey(userId, bindPasskeyMember)
+          await authApiClient
+            .membersController_bindPasskey(userId || "", bindPasskeyMember)
             .then((res) => {
               if (res.code !== 200 && res.code !== 201) {
                 message.error(res.message);
@@ -80,8 +73,11 @@ const UserInfo: React.FC = () => {
         {
           const bindPasskeyMember = new BindPasskeyMemberDto();
           bindPasskeyMember.passkey = passkey;
-          await communityStaffsResult
-            .bindPasskey(userId, bindPasskeyMember)
+          await authApiClient
+            .communityStaffsController_bindPasskey(
+              userId || "",
+              bindPasskeyMember,
+            )
             .then((res) => {
               if (res.code !== 200 && res.code !== 201) {
                 message.error(res.message);
@@ -95,8 +91,11 @@ const UserInfo: React.FC = () => {
         {
           const bindPasskeyMember = new BindPasskeyMemberDto();
           bindPasskeyMember.passkey = passkey;
-          await platformStaffsResult
-            .bindPasskey(userId, bindPasskeyMember)
+          await authApiClient
+            .platformStaffsController_bindPasskey(
+              userId || "",
+              bindPasskeyMember,
+            )
             .then((res) => {
               if (res.code !== 200 && res.code !== 201) {
                 message.error(res.message);

@@ -7,11 +7,7 @@ import {
   SendOtpDto,
   SubjectType,
 } from "../api/api_client";
-import {
-  AuthControllerClientWrapper,
-  MfaControllerClientWrapper,
-  OtpControllerClientWrapper,
-} from "../api/interceptor";
+import { authApiClient } from "../api/auth_client";
 
 export interface LoginParams {
   phone: string;
@@ -88,7 +84,6 @@ export const useAuth = (): UseAuthReturn => {
       setLoading(true);
 
       try {
-        const authClient = new AuthControllerClientWrapper().getClient();
         const userType = params.userType || SubjectType.Member;
 
         var response;
@@ -100,7 +95,10 @@ export const useAuth = (): UseAuthReturn => {
               password: params.password,
               otpCode: params.otpCode,
             });
-            response = await authClient.loginCommunityStaff(communityStaffData);
+            response =
+              await authApiClient.authController_loginCommunityStaff(
+                communityStaffData,
+              );
             break;
 
           case SubjectType.Platform_staff:
@@ -109,7 +107,10 @@ export const useAuth = (): UseAuthReturn => {
               password: params.password,
               otpCode: params.otpCode,
             });
-            response = await authClient.loginPlatformStaff(platformStaffData);
+            response =
+              await authApiClient.authController_loginPlatformStaff(
+                platformStaffData,
+              );
             break;
 
           default:
@@ -118,7 +119,8 @@ export const useAuth = (): UseAuthReturn => {
               password: params.password,
               otpCode: params.otpCode,
             });
-            response = await authClient.loginMember(memberData);
+            response =
+              await authApiClient.authController_loginMember(memberData);
         }
         if (response.code !== 200 && response.code !== 201) {
           console.error(response.message || "登录失败");
@@ -196,14 +198,13 @@ export const useAuth = (): UseAuthReturn => {
   const sendOtp = useCallback(
     async (params: SendOtpParams): Promise<boolean> => {
       try {
-        const otpClient = new OtpControllerClientWrapper().getClient();
         const otpData = new SendOtpDto({
           phone: params.phone,
           subjectType: params.subjectType || "member",
           scenario: params.scenario || "login",
         });
 
-        const response = await otpClient.sendOtp(otpData);
+        const response = await authApiClient.otpController_sendOtp(otpData);
         message.success(
           `验证码已发送到${params.phone},验证码为${response.data}`,
         );
@@ -238,13 +239,12 @@ export const useAuth = (): UseAuthReturn => {
   const checkMfaStatus = useCallback(async (): Promise<boolean> => {
     try {
       // 使用MfaController检查MFA状态
-      const mfaClient = new MfaControllerClientWrapper().getClient();
 
       // 调用获取MFA状态的API
       // 注意：这个API可能需要用户已登录才能调用
       // 当前API设计为获取当前登录用户的MFA状态
       // 如果需要根据用户信息查询，需要后端提供相应的接口
-      const response = await mfaClient.getMfaStatus();
+      const response = await authApiClient.mfaController_getMfaStatus();
 
       console.log("MFA状态响应:", response);
 
