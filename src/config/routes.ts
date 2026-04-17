@@ -4,6 +4,7 @@ import Member from "../pages/login/member";
 import CommunityStaff from "../pages/login/community-staff";
 import PlatformStaff from "../pages/login/platform-staff";
 import NotFound from "../layouts/Error/404";
+import CommunityStaffPage from "../pages/communityStaff";
 
 import { SubjectType } from "../api/api_client";
 
@@ -26,6 +27,20 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
     label: "用户中心",
     iconName: "UserOutlined",
     component: UserCenter,
+    isMenu: true,
+    requiresAuth: true,
+    userTypes: [
+      SubjectType.Member,
+      SubjectType.Community_staff,
+      SubjectType.Platform_staff,
+    ],
+  },
+  {
+    key: "community-staff-params",
+    path: "/community-staff-params",
+    label: "社区员工",
+    iconName: "UserOutlined",
+    component: CommunityStaffPage,
     isMenu: true,
     requiresAuth: true,
     userTypes: [

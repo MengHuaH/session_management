@@ -12,27 +12,28 @@ const AppContent: React.FC = () => {
     (route) => route.path === location.pathname,
   );
 
+  // 检查是否为404页面（路径不在路由配置中）
+  const isNotFound = !currentRoute;
+
   // 默认使用布局，除非明确设置为false
   const shouldUseLayout = currentRoute?.useLayout !== false;
 
-  if (
-    ROUTE_CONFIGS.filter((route) => route.path === location.pathname).length ==
-    0
-  ) {
+  // 如果是404页面，直接渲染路由（不包含布局）
+  if (isNotFound) {
     return <AppRoutes />;
   }
 
-  // 默认使用布局，除非明确设置为false
+  // 对于需要布局的页面
   if (shouldUseLayout) {
     return (
       <MainLayout>
         <AppRoutes />
       </MainLayout>
     );
+  } else {
+    // 对于不需要布局的页面，直接渲染路由
+    return <AppRoutes />;
   }
-
-  // 对于不需要布局的页面，直接渲染路由
-  return <AppRoutes />;
 };
 
 const App: React.FC = () => {

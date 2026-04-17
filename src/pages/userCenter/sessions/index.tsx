@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useEffect, useReducer, useState, useCallback } from "react";
 import { Table, Typography } from "antd";
 import { SubjectType, GetSessionsDto } from "../../../api/api_client";
 import { authApiClient } from "../../../api/auth_client";
@@ -30,9 +30,6 @@ const Sessions: React.FC = () => {
   const initialState: IState = {
     isLoading: false,
     params: {
-      hideStatus: "CaseServiceStatus|case_service_status_cancel",
-      orderBy: "creDt",
-      isOrderByAsc: false,
       pageNumber: 1,
       pageSize: 10,
     },
@@ -122,23 +119,30 @@ const Sessions: React.FC = () => {
     },
   ];
 
-  const fetchSessions = async () => {
-    const req = new GetSessionsDto({
-      page: 1,
-      pageSize: 10,
-    });
-    const result = (await authApiClient.sessionsController_getMySessions(
-      req,
-    )) as any;
-    dispatch({
-      type: ActionKind.fetchData,
-      payload: result?.data || {},
-    });
-  };
+  const fetchSessions = useCallback(async () => {
+    try {
+      dispatch({ type: ActionKind.isLoading, payload: true });
+      const req = new GetSessionsDto({
+        page: params.pageNumber,
+        pageSize: params.pageSize,
+      });
+      const result = (await authApiClient.sessionsController_getMySessions(
+        req,
+      )) as any;
+      dispatch({
+        type: ActionKind.fetchData,
+        payload: result?.data || {},
+      });
+    } catch (error) {
+      console.error("获取会话列表失败:", error);
+    } finally {
+      dispatch({ type: ActionKind.isLoading, payload: false });
+    }
+  }, [params.pageNumber, params.pageSize]);
 
   useEffect(() => {
     fetchSessions();
-  }, [params]);
+  }, [fetchSessions]);
 
   return (
     <div>
@@ -153,6 +157,12 @@ const Sessions: React.FC = () => {
           total: pageMeta.total,
         }}
         loading={isLoading}
+        onChange={(page) => {
+          dispatch({
+            type: ActionKind.pageChange,
+            payload: { pageNumber: page.current, pageSize: page.pageSize },
+          });
+        }}
       />
     </div>
   );
