@@ -1,12 +1,9 @@
 import React, { useEffect, useReducer, useState } from "react";
 import { Table, message } from "antd";
-import {
-  SubjectType,
-  GetSessionsDto,
-  GetSessionsDtoSubjectType,
-} from "../../../api/api_client";
+import { SubjectType, GetSessionsDto } from "../../../api/api_client";
 import { authApiClient } from "../../../api/auth_client";
 import type { IOption, IPageMeta } from "../../../common/type";
+import dayjs from "dayjs";
 
 enum ActionKind {
   isLoading,
@@ -28,10 +25,6 @@ type IReducerAction = {
 };
 
 const Sessions: React.FC = () => {
-  const [userId, setUserId] = useState<string>();
-  const [userType, setUserType] = useState<GetSessionsDtoSubjectType>();
-  const [sessions, setSessions] = useState<any>([]);
-
   const initialState: IState = {
     isLoading: false,
     params: {
@@ -59,11 +52,11 @@ const Sessions: React.FC = () => {
         return {
           ...state,
           isLoading: false,
-          dataSource: payload?.items,
+          dataSource: payload?.sessions || [],
           pageMeta: {
-            page: payload?.pageNumber,
-            total: payload?.totalCount,
-            pageSize: state.params.pageSize,
+            page: payload?.page || 1,
+            total: payload?.total || 0,
+            pageSize: state.params.pageSize || 10,
           },
         };
       case ActionKind.params:
@@ -96,67 +89,54 @@ const Sessions: React.FC = () => {
 
   const columns = [
     {
-      title: "繳費單編號",
-      dataIndex: "debitNoteNo",
-      key: "debitNoteNo",
+      title: "UserId",
+      dataIndex: "userId",
+      key: "userId",
+      render: (value: any, record: any) => {
+        switch (record.subjectType) {
+          case SubjectType.Member:
+            return record.member?.id || "-";
+          case SubjectType.Community_staff:
+            return record.communityStaff?.id || "-";
+          case SubjectType.Platform_staff:
+            return record.platformStaff?.id || "-";
+          default:
+            return "-";
+        }
+      },
     },
     {
-      title: "個案編號",
-      dataIndex: "caseNo",
-      key: "caseNo",
+      title: "deviceId",
+      dataIndex: "deviceId",
+      key: "deviceId",
       render: (value: any) => (value ? value : "-"),
     },
     {
-      title: "會員編號",
-      dataIndex: "memberNo",
-      key: "memberNo",
-      render: (value: any) => (value ? value : "-"),
-    },
-    {
-      title: "姓名",
-      dataIndex: "caseName",
-      key: "caseName",
-    },
-    {
-      title: "收款金額",
-      dataIndex: "receivedAmount",
-      key: "receivedAmount",
-      render: (value: any) => "$" + value,
+      title: "登录时间",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      render: (value: any) =>
+        value ? dayjs(value).format("YYYY-MM-DD HH:mm:ss") : "-",
     },
   ];
 
   const fetchSessions = async () => {
     const req = new GetSessionsDto({
-      userId: userId || "",
-      subjectType: userType || GetSessionsDtoSubjectType.Member,
       page: 1,
       pageSize: 10,
     });
     const result = (await authApiClient.sessionsController_getMySessions(
       req,
     )) as any;
-    console.log(result?.data);
-    setSessions(result?.data || []);
+    dispatch({
+      type: ActionKind.fetchData,
+      payload: result?.data || {},
+    });
   };
 
   useEffect(() => {
-    const userType = localStorage.getItem(
-      "user_type",
-    ) as GetSessionsDtoSubjectType;
-    const userId = localStorage.getItem("user_id");
-    console.log(userType, userId);
-    if (!userType) {
-      return;
-    }
-    if (!userId) {
-      return;
-    }
-    setUserType(userType);
-    setUserId(userId);
-  }, []);
-  useEffect(() => {
     fetchSessions();
-  }, [userType, userId]);
+  }, []);
 
   return (
     <Table

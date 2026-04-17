@@ -47,11 +47,14 @@ const fetchWithAuth = async (
     const clonedResponse = response.clone();
     const responseBody = await clonedResponse.text();
 
-    return new Response(responseBody, {
+    // 创建新的Response对象，确保所有必要属性都正确设置
+    const newResponse = new Response(responseBody, {
       status: 200,
       statusText: "OK",
-      headers: response.headers,
+      headers: new Headers(response.headers),
     });
+
+    return newResponse;
   }
 
   // 处理认证错误 - 包括401/403和302重定向到登录页的情况

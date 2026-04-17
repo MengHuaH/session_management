@@ -88,32 +88,37 @@ export const useAuth = (): UseAuthReturn => {
 
         var response;
 
+        debugger;
         switch (userType) {
           case SubjectType.Community_staff:
-            const communityStaffData = new AuthCommunityStaffDto({
-              phone: params.phone,
-              password: params.password,
-              otpCode: params.otpCode,
-            });
-            response =
-              await authApiClient.authController_loginCommunityStaff(
-                communityStaffData,
-              );
+            {
+              const communityStaffData = new AuthCommunityStaffDto({
+                phone: params.phone,
+                password: params.password,
+                otpCode: params.otpCode,
+              });
+              response =
+                await authApiClient.authController_loginCommunityStaff(
+                  communityStaffData,
+                );
+            }
             break;
 
           case SubjectType.Platform_staff:
-            const platformStaffData = new AuthPlatformStaffDto({
-              phone: params.phone,
-              password: params.password,
-              otpCode: params.otpCode,
-            });
-            response =
-              await authApiClient.authController_loginPlatformStaff(
-                platformStaffData,
-              );
+            {
+              const platformStaffData = new AuthPlatformStaffDto({
+                phone: params.phone,
+                password: params.password,
+                otpCode: params.otpCode,
+              });
+              response =
+                await authApiClient.authController_loginPlatformStaff(
+                  platformStaffData,
+                );
+            }
             break;
 
-          default:
+          default: {
             const memberData = new AuthMemberDto({
               phone: params.phone,
               password: params.password,
@@ -121,12 +126,13 @@ export const useAuth = (): UseAuthReturn => {
             });
             response =
               await authApiClient.authController_loginMember(memberData);
+          }
         }
+        console.log(response);
         if (response.code !== 200 && response.code !== 201) {
           console.error(response.message || "登录失败");
           throw new Error(response.message || "登录失败");
         }
-        console.log(response);
         const userId = (response as any)?.data?.id || "";
         if (userId) {
           setUserId(userId);
@@ -245,8 +251,6 @@ export const useAuth = (): UseAuthReturn => {
       // 当前API设计为获取当前登录用户的MFA状态
       // 如果需要根据用户信息查询，需要后端提供相应的接口
       const response = await authApiClient.mfaController_getMfaStatus();
-
-      console.log("MFA状态响应:", response);
 
       // 如果API调用成功，说明MFA已开启
       // 实际项目中需要根据API返回的数据判断MFA状态

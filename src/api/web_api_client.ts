@@ -2249,7 +2249,7 @@ export class Client {
    * 获取当前用户的活跃会话
    * @return 获取成功
    */
-  sessionsController_getMySessions(body: GetSessionsDto): Promise<void> {
+  sessionsController_getMySessions(body: GetSessionsDto): Promise<Anonymous20> {
     let url_ = this.baseUrl + "/api/sessions/my-sessions";
     url_ = url_.replace(/[?&]$/, "");
 
@@ -2260,6 +2260,7 @@ export class Client {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
     };
 
@@ -2270,7 +2271,7 @@ export class Client {
 
   protected processSessionsController_getMySessions(
     response: Response,
-  ): Promise<void> {
+  ): Promise<Anonymous20> {
     const status = response.status;
     let _headers: any = {};
     if (response.headers && response.headers.forEach) {
@@ -2278,11 +2279,23 @@ export class Client {
     }
     if (status === 200) {
       return response.text().then((_responseText) => {
-        return;
+        let result200: any = null;
+        let resultData200 =
+          _responseText === ""
+            ? null
+            : JSON.parse(_responseText, this.jsonParseReviver);
+        result200 = resultData200 !== undefined ? resultData200 : (null as any);
+
+        return result200;
       });
     } else if (status === 201) {
       return response.text().then((_responseText) => {
-        return;
+        return throwException(
+          "\u83b7\u53d6\u6210\u529f",
+          status,
+          _responseText,
+          _headers,
+        );
       });
     } else if (status === 401) {
       return response.text().then((_responseText) => {
@@ -2303,7 +2316,7 @@ export class Client {
         );
       });
     }
-    return Promise.resolve<void>(null as any);
+    return Promise.resolve<Anonymous20>(null as any);
   }
 
   /**
@@ -4398,10 +4411,6 @@ export interface IVerifyOtpDto {
 }
 
 export class GetSessionsDto implements IGetSessionsDto {
-  /** 用户ID */
-  userId!: string;
-  /** 主体类型 */
-  subjectType!: GetSessionsDtoSubjectType;
   /** 页码 */
   page?: number;
   /** 每页数量 */
@@ -4423,8 +4432,6 @@ export class GetSessionsDto implements IGetSessionsDto {
       for (var property in _data) {
         if (_data.hasOwnProperty(property)) this[property] = _data[property];
       }
-      this.userId = _data["userId"];
-      this.subjectType = _data["subjectType"];
       this.page = _data["page"];
       this.limit = _data["limit"];
     }
@@ -4442,8 +4449,6 @@ export class GetSessionsDto implements IGetSessionsDto {
     for (var property in this) {
       if (this.hasOwnProperty(property)) data[property] = this[property];
     }
-    data["userId"] = this.userId;
-    data["subjectType"] = this.subjectType;
     data["page"] = this.page;
     data["limit"] = this.limit;
     return data;
@@ -4451,10 +4456,6 @@ export class GetSessionsDto implements IGetSessionsDto {
 }
 
 export interface IGetSessionsDto {
-  /** 用户ID */
-  userId: string;
-  /** 主体类型 */
-  subjectType: GetSessionsDtoSubjectType;
   /** 页码 */
   page?: number;
   /** 每页数量 */
@@ -5925,10 +5926,66 @@ export interface IAnonymous19 {
   [key: string]: any;
 }
 
-export enum GetSessionsDtoSubjectType {
-  Member = "member",
-  Community_staff = "community_staff",
-  Platform_staff = "platform_staff",
+export class Anonymous20 implements IAnonymous20 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
+
+  constructor(data?: IAnonymous20) {
+    if (data) {
+      for (var property in data) {
+        if (data.hasOwnProperty(property))
+          (this as any)[property] = (data as any)[property];
+      }
+    }
+  }
+
+  init(_data?: any) {
+    if (_data) {
+      for (var property in _data) {
+        if (_data.hasOwnProperty(property)) this[property] = _data[property];
+      }
+      this.code = _data["code"];
+      this.data = _data["data"];
+      this.message = _data["message"];
+      this.requestId = _data["requestId"];
+      this.timestamp = _data["timestamp"];
+    }
+  }
+
+  static fromJS(data: any): Anonymous20 {
+    data = typeof data === "object" ? data : {};
+    let result = new Anonymous20();
+    result.init(data);
+    return result;
+  }
+
+  toJSON(data?: any) {
+    data = typeof data === "object" ? data : {};
+    for (var property in this) {
+      if (this.hasOwnProperty(property)) data[property] = this[property];
+    }
+    data["code"] = this.code;
+    data["data"] = this.data;
+    data["message"] = this.message;
+    data["requestId"] = this.requestId;
+    data["timestamp"] = this.timestamp;
+    return data;
+  }
+}
+
+export interface IAnonymous20 {
+  code?: any;
+  data?: any;
+  message?: any;
+  requestId?: any;
+  timestamp?: any;
+
+  [key: string]: any;
 }
 
 export class ApiResponse<TResult> {
