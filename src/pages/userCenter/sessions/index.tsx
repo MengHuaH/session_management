@@ -1,9 +1,11 @@
 import React, { useEffect, useReducer, useState } from "react";
-import { Table, message } from "antd";
+import { Table, Typography } from "antd";
 import { SubjectType, GetSessionsDto } from "../../../api/api_client";
 import { authApiClient } from "../../../api/auth_client";
 import type { IOption, IPageMeta } from "../../../common/type";
 import dayjs from "dayjs";
+
+const { Title } = Typography;
 
 enum ActionKind {
   isLoading,
@@ -136,19 +138,23 @@ const Sessions: React.FC = () => {
 
   useEffect(() => {
     fetchSessions();
-  }, []);
+  }, [params]);
 
   return (
-    <Table
-      dataSource={dataSource}
-      columns={columns}
-      pagination={{
-        current: pageMeta.page,
-        pageSize: pageMeta.pageSize,
-        total: pageMeta.total,
-      }}
-      loading={isLoading}
-    />
+    <div>
+      <Title level={2}>会话列表</Title>
+      <Table
+        rowKey={(record: any) => record.id}
+        dataSource={dataSource}
+        columns={columns}
+        pagination={{
+          current: pageMeta.page,
+          pageSize: pageMeta.pageSize,
+          total: pageMeta.total,
+        }}
+        loading={isLoading}
+      />
+    </div>
   );
 };
 

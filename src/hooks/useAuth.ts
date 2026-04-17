@@ -87,8 +87,7 @@ export const useAuth = (): UseAuthReturn => {
         const userType = params.userType || SubjectType.Member;
 
         var response;
-
-        debugger;
+        console.log(userType);
         switch (userType) {
           case SubjectType.Community_staff:
             {
@@ -111,6 +110,11 @@ export const useAuth = (): UseAuthReturn => {
                 password: params.password,
                 otpCode: params.otpCode,
               });
+              console.log(
+                await authApiClient.authController_loginPlatformStaff(
+                  platformStaffData,
+                ),
+              );
               response =
                 await authApiClient.authController_loginPlatformStaff(
                   platformStaffData,
@@ -128,7 +132,6 @@ export const useAuth = (): UseAuthReturn => {
               await authApiClient.authController_loginMember(memberData);
           }
         }
-        console.log(response);
         if (response.code !== 200 && response.code !== 201) {
           console.error(response.message || "登录失败");
           throw new Error(response.message || "登录失败");
@@ -186,6 +189,7 @@ export const useAuth = (): UseAuthReturn => {
 
   const logout = useCallback(async (): Promise<boolean> => {
     try {
+      await authApiClient.authController_logout();
       setToken(null);
       setIsAuthenticated(false);
       localStorage.removeItem("auth_token");

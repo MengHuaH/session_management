@@ -62,7 +62,6 @@ const PlatformStaff: React.FC = () => {
     };
 
     const result = await login(loginParams);
-    console.log(result);
 
     if (result?.success) {
       // 登录成功后的跳转逻辑
