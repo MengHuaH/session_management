@@ -14,13 +14,6 @@ const UserInfo: React.FC = () => {
   const navigate = useNavigate();
 
   const fetchUserInfo = async () => {
-    if (!userType) {
-      return;
-    }
-    if (!userId) {
-      return;
-    }
-    setUserType(userType);
     switch (userType) {
       case SubjectType.Member:
         {
@@ -128,8 +121,11 @@ const UserInfo: React.FC = () => {
     }
     setUserType(userType);
     setUserId(userId);
-    fetchUserInfo();
   }, []);
+
+  useEffect(() => {
+    fetchUserInfo();
+  }, [userType, userId]);
 
   return (
     <Space>

@@ -2257,7 +2257,7 @@ export class Client {
 
     let options_: RequestInit = {
       body: content_,
-      method: "GET",
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
@@ -2277,6 +2277,10 @@ export class Client {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
     if (status === 200) {
+      return response.text().then((_responseText) => {
+        return;
+      });
+    } else if (status === 201) {
       return response.text().then((_responseText) => {
         return;
       });
@@ -2304,7 +2308,6 @@ export class Client {
 
   /**
    * 获取会话统计信息
-   * @return 获取成功
    */
   sessionsController_getSessionStats(): Promise<void> {
     let url_ = this.baseUrl + "/api/sessions/stats";
@@ -2328,11 +2331,7 @@ export class Client {
     if (response.headers && response.headers.forEach) {
       response.headers.forEach((v: any, k: any) => (_headers[k] = v));
     }
-    if (status === 200) {
-      return response.text().then((_responseText) => {
-        return;
-      });
-    } else if (status === 401) {
+    if (status === 401) {
       return response.text().then((_responseText) => {
         return throwException(
           "\u672a\u6388\u6743",

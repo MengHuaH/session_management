@@ -12,14 +12,34 @@ const fetchWithAuth = async (
   input: RequestInfo,
   init?: RequestInit,
 ): Promise<Response> => {
-  const headers = {
-    ...init?.headers,
-    "Content-Type": "application/json",
+  // 复制原始配置
+  const modifiedInit: RequestInit = { ...init };
+
+  // 获取请求方法
+  const method = modifiedInit.method?.toUpperCase() || "GET";
+
+  // 对于GET/HEAD请求，确保没有body
+  if (method === "GET" || method === "HEAD") {
+    delete modifiedInit.body;
+  }
+
+  // 设置请求头
+  modifiedInit.headers = {
+    ...modifiedInit.headers,
     Accept: "application/json",
     Authorization: "Bearer " + localStorage.getItem("auth_token") || "",
   };
+
+  // 对于非GET/HEAD请求，添加Content-Type头
+  if (method !== "GET" && method !== "HEAD") {
+    modifiedInit.headers = {
+      ...modifiedInit.headers,
+      "Content-Type": "application/json",
+    };
+  }
+
   // 使用原始的fetch函数发起请求
-  const response = await originalFetch(input, { ...init, headers });
+  const response = await originalFetch(input, modifiedInit);
 
   // 状态码拦截：将所有200-300的状态码统一改为200
   if (response.status >= 200 && response.status < 300) {
