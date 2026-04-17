@@ -165,7 +165,7 @@ const Member: React.FC = () => {
             label="密码"
             name="password"
             rules={[
-              { required: isMfaEnabled, message: "请输入密码" },
+              { message: "请输入密码" },
               { min: 6, message: "密码长度至少6位" },
             ]}
           >

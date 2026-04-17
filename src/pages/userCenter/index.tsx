@@ -9,7 +9,7 @@ const UserCenter: React.FC = () => {
       <Card>
         <UserInfo />
       </Card>
-      <Card>
+      <Card title="会话列表">
         <Sessions />
       </Card>
     </Space>

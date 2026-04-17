@@ -161,7 +161,7 @@ const CommunityStaff: React.FC = () => {
             label="密码"
             name="password"
             rules={[
-              { required: true, message: "请输入密码" },
+              { message: "请输入密码" },
               { min: 6, message: "密码长度至少6位" },
             ]}
           >
@@ -177,7 +177,7 @@ const CommunityStaff: React.FC = () => {
             label="验证码"
             name="otpCode"
             rules={[
-              { required: true, message: "请输入验证码" },
+              { required: isMfaEnabled, message: "请输入验证码" },
               { len: 6, message: "验证码为6位数字" },
             ]}
           >

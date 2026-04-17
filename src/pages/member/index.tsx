@@ -8,7 +8,7 @@ const Member: React.FC = () => {
   return (
     <FilterProvider>
       <Space orientation="vertical">
-        <Card title="会员列表">
+        <Card title="会员列表" style={{ width: "100vh" }}>
           <Space orientation="vertical" size={50}>
             <Params />
             <Table />

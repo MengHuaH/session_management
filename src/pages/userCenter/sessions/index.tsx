@@ -163,7 +163,6 @@ const Sessions: React.FC = () => {
 
   return (
     <div>
-      <Title level={2}>会话列表</Title>
       <Table
         rowKey={(record: any) => record.id}
         dataSource={dataSource}

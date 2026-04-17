@@ -249,7 +249,6 @@ const Table: React.FC = () => {
           pageSize: pageMeta.pageSize,
           total: pageMeta.total,
         }}
-        scroll={{ x: "auto", y: 1000 }}
         loading={isLoading}
         onChange={(page) => {
           dispatch({
