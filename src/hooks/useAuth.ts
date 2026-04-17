@@ -13,6 +13,7 @@ export interface LoginParams {
   phone: string;
   password?: string;
   otpCode?: string;
+  passKey?: string;
   userType?: SubjectType;
 }
 
@@ -94,6 +95,7 @@ export const useAuth = (): UseAuthReturn => {
                 phone: params.phone,
                 password: params.password,
                 otpCode: params.otpCode,
+                passkey: params.passKey,
               });
               response =
                 await authApiClient.authController_loginCommunityStaff(
@@ -108,6 +110,7 @@ export const useAuth = (): UseAuthReturn => {
                 phone: params.phone,
                 password: params.password,
                 otpCode: params.otpCode,
+                passkey: params.passKey,
               });
               response =
                 await authApiClient.authController_loginPlatformStaff(
@@ -121,6 +124,7 @@ export const useAuth = (): UseAuthReturn => {
               phone: params.phone,
               password: params.password,
               otpCode: params.otpCode,
+              passkey: params.passKey,
             });
             response =
               await authApiClient.authController_loginMember(memberData);

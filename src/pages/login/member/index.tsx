@@ -46,11 +46,11 @@ const Member: React.FC = () => {
   const onFinish = async (values: any) => {
     const loginParams = {
       phone: values.phone,
-      password: useOtp ? undefined : values.password,
-      otpCode: useOtp || isMfaEnabled ? values.otpCode : undefined,
+      password: values.password,
+      otpCode: values.otpCode,
+      passKey: values.passKey,
       userType: SubjectType.Member,
     };
-
     const result = await login(loginParams);
 
     if (result?.success) {
@@ -91,6 +91,15 @@ const Member: React.FC = () => {
   };
   const handleOk = () => {
     setVisible(false);
+  };
+
+  const handlePassKeyLogin = () => {
+    const passkey = navigator.userAgent;
+    const loginParams = {
+      ...form.getFieldsValue(),
+      passKey: passkey,
+    };
+    onFinish(loginParams);
   };
 
   useEffect(() => {
@@ -156,7 +165,7 @@ const Member: React.FC = () => {
             label="密码"
             name="password"
             rules={[
-              { required: true, message: "请输入密码" },
+              { required: isMfaEnabled, message: "请输入密码" },
               { min: 6, message: "密码长度至少6位" },
             ]}
           >
@@ -173,7 +182,7 @@ const Member: React.FC = () => {
             label="验证码"
             name="otpCode"
             rules={[
-              { required: true, message: "请输入验证码" },
+              { required: isMfaEnabled, message: "请输入验证码" },
               { len: 6, message: "验证码为6位数字" },
             ]}
           >
@@ -204,6 +213,17 @@ const Member: React.FC = () => {
             className="w-full"
           >
             登录
+          </Button>
+        </Form.Item>
+        <Form.Item>
+          <Button
+            type="primary"
+            size="large"
+            loading={loading}
+            onClick={() => handlePassKeyLogin()}
+            className="w-full"
+          >
+            PassKey登录
           </Button>
         </Form.Item>
       </Form>

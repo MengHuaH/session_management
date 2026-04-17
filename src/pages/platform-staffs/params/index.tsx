@@ -72,19 +72,13 @@ const Params: React.FC = () => {
       initialValues={{}}
     >
       <Row gutter={[16, 0]}>
-        <Col xs={24} sm={12} md={6}>
-          <Form.Item label="用户ID" name="userId">
-            <Input placeholder="请输入用户ID" allowClear />
-          </Form.Item>
-        </Col>
-
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={24} sm={12} md={8}>
           <Form.Item label="手机号" name="phone">
             <Input placeholder="请输入手机号" allowClear />
           </Form.Item>
         </Col>
 
-        <Col xs={24} sm={24} md={6}>
+        <Col xs={24} sm={24} md={8}>
           <Form.Item label="是否活跃" name="isActive">
             <Select>
               <Option value={undefined}>全部</Option>
@@ -94,7 +88,7 @@ const Params: React.FC = () => {
           </Form.Item>
         </Col>
 
-        <Col xs={24} sm={24} md={6}>
+        <Col xs={24} sm={24} md={8}>
           <Form.Item label="是否在线会话" name="isOnline">
             <Select>
               <Option value={undefined}>全部</Option>

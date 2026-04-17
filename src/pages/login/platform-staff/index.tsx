@@ -56,9 +56,10 @@ const PlatformStaff: React.FC = () => {
   const onFinish = async (values: any) => {
     const loginParams = {
       phone: values.phone,
-      password: useOtp ? undefined : values.password,
-      otpCode: useOtp || isMfaEnabled ? values.otpCode : undefined,
+      password: values.password,
+      otpCode: values.otpCode,
       userType: SubjectType.Platform_staff,
+      passKey: values.passKey,
     };
 
     const result = await login(loginParams);
@@ -98,6 +99,15 @@ const PlatformStaff: React.FC = () => {
       subjectType: SubjectType.Platform_staff,
       scenario: "login",
     });
+  };
+
+  const handlePassKeyLogin = () => {
+    const passkey = navigator.userAgent;
+    const loginParams = {
+      ...form.getFieldsValue(),
+      passKey: passkey,
+    };
+    onFinish(loginParams);
   };
 
   return (
@@ -198,6 +208,17 @@ const PlatformStaff: React.FC = () => {
             className="w-full"
           >
             登录
+          </Button>
+        </Form.Item>
+        <Form.Item>
+          <Button
+            type="primary"
+            size="large"
+            loading={loading}
+            onClick={() => handlePassKeyLogin()}
+            className="w-full"
+          >
+            PassKey登录
           </Button>
         </Form.Item>
       </Form>

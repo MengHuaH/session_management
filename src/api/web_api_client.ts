@@ -3705,7 +3705,7 @@ export class AuthMemberDto implements IAuthMemberDto {
   /** OTP验证码（可选，如果启用OTP验证则需要提供） */
   otpCode?: string;
   /** Passkey认证数据（与密码、OTP验证码三选一） */
-  passkey?: any;
+  passkey?: string;
 
   [key: string]: any;
 
@@ -3758,7 +3758,7 @@ export interface IAuthMemberDto {
   /** OTP验证码（可选，如果启用OTP验证则需要提供） */
   otpCode?: string;
   /** Passkey认证数据（与密码、OTP验证码三选一） */
-  passkey?: any;
+  passkey?: string;
 
   [key: string]: any;
 }
