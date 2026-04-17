@@ -7,6 +7,9 @@ import {
   SettingOutlined,
   VideoCameraOutlined,
   UserOutlined,
+  IdcardOutlined,
+  ClusterOutlined,
+  HomeOutlined,
 } from "@ant-design/icons";
 import { SubjectType } from "../../api/api_client";
 
@@ -19,6 +22,9 @@ const Navigation: React.FC = () => {
     MonitorOutlined: <MonitorOutlined />,
     VideoCameraOutlined: <VideoCameraOutlined />,
     UserOutlined: <UserOutlined />,
+    IdcardOutlined: <IdcardOutlined />,
+    ClusterOutlined: <ClusterOutlined />,
+    HomeOutlined: <HomeOutlined />,
   };
 
   const userType = localStorage.getItem("user_type") as SubjectType;

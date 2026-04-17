@@ -105,7 +105,24 @@ const Sessions: React.FC = () => {
       },
     },
     {
-      title: "deviceId",
+      title: "手机号",
+      dataIndex: "phone",
+      key: "phone",
+      render: (value: any, record: any) => {
+        switch (record.subjectType) {
+          case SubjectType.Member:
+            return record.member?.phone || "-";
+          case SubjectType.Community_staff:
+            return record.communityStaff?.phone || "-";
+          case SubjectType.Platform_staff:
+            return record.platformStaff?.phone || "-";
+          default:
+            return "-";
+        }
+      },
+    },
+    {
+      title: "设备ID",
       dataIndex: "deviceId",
       key: "deviceId",
       render: (value: any) => (value ? value : "-"),

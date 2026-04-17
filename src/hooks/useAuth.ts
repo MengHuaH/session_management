@@ -87,7 +87,6 @@ export const useAuth = (): UseAuthReturn => {
         const userType = params.userType || SubjectType.Member;
 
         var response;
-        console.log(userType);
         switch (userType) {
           case SubjectType.Community_staff:
             {
@@ -110,11 +109,6 @@ export const useAuth = (): UseAuthReturn => {
                 password: params.password,
                 otpCode: params.otpCode,
               });
-              console.log(
-                await authApiClient.authController_loginPlatformStaff(
-                  platformStaffData,
-                ),
-              );
               response =
                 await authApiClient.authController_loginPlatformStaff(
                   platformStaffData,
@@ -215,22 +209,16 @@ export const useAuth = (): UseAuthReturn => {
         });
 
         const response = await authApiClient.otpController_sendOtp(otpData);
+        if (response.code !== 200 && response.code !== 201) {
+          message.error(response.message || "发送验证码失败");
+          throw new Error(response.message || "发送验证码失败");
+        }
         message.success(
           `验证码已发送到${params.phone},验证码为${response.data}`,
         );
         return true;
       } catch (error: any) {
         console.error("发送验证码失败:", error);
-
-        let errorMessage = "发送验证码失败，请稍后重试";
-
-        if (error.status === 400) {
-          errorMessage = "请求参数错误，请检查手机号格式";
-        } else if (error.status === 429) {
-          errorMessage = "发送频率过高，请稍后再试";
-        }
-
-        message.error(errorMessage);
         return false;
       }
     },

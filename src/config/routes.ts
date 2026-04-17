@@ -1,10 +1,11 @@
 import UserCenter from "../pages/userCenter";
-import PerformanceMonitor from "../pages/PerformanceMonitor";
 import Member from "../pages/login/member";
 import CommunityStaff from "../pages/login/community-staff";
 import PlatformStaff from "../pages/login/platform-staff";
 import NotFound from "../layouts/Error/404";
-import CommunityStaffPage from "../pages/communityStaff";
+import CommunityStaffPage from "../pages/community-staffs";
+import MemberPage from "../pages/member";
+import PlatformStaffPage from "../pages/platform-staffs";
 
 import { SubjectType } from "../api/api_client";
 
@@ -36,28 +37,34 @@ export const ROUTE_CONFIGS: RouteConfig[] = [
     ],
   },
   {
-    key: "community-staff-params",
-    path: "/community-staff-params",
-    label: "社区员工",
-    iconName: "UserOutlined",
-    component: CommunityStaffPage,
-    isMenu: true,
-    requiresAuth: true,
-    userTypes: [
-      SubjectType.Member,
-      SubjectType.Community_staff,
-      SubjectType.Platform_staff,
-    ],
-  },
-  {
-    key: "performance-monitor",
-    path: "/performance-monitor",
-    label: "性能监控",
-    iconName: "MonitorOutlined",
-    component: PerformanceMonitor,
+    key: "member",
+    path: "/member",
+    label: "会员",
+    iconName: "IdcardOutlined",
+    component: MemberPage,
     isMenu: true,
     requiresAuth: true,
     userTypes: [SubjectType.Community_staff, SubjectType.Platform_staff],
+  },
+  {
+    key: "community-staff-params",
+    path: "/community-staff-params",
+    label: "社区员工",
+    iconName: "ClusterOutlined",
+    component: CommunityStaffPage,
+    isMenu: true,
+    requiresAuth: true,
+    userTypes: [SubjectType.Platform_staff],
+  },
+  {
+    key: "platform-staff-params",
+    path: "/platform-staff-params",
+    label: "平台员工",
+    iconName: "HomeOutlined",
+    component: PlatformStaffPage,
+    isMenu: true,
+    requiresAuth: true,
+    userTypes: [SubjectType.Platform_staff],
   },
   {
     key: "member-login",

@@ -53,19 +53,21 @@ const fetchWithAuth = async (
       statusText: "OK",
       headers: new Headers(response.headers),
     });
+    // 处理认证错误 - 包括401/403和302重定向到登录页的情况
+    const responseBodyObj = await response.json();
+    if (responseBodyObj.code === 401 || responseBodyObj.code === 403) {
+      console.log(
+        "检测到认证错误或重定向到登录页，清除localStorage并重定向到登录页",
+      );
+
+      // 清除localStorage
+      localStorage.clear();
+      message.error("认证过期，请重新登录");
+      // 重定向到登录页
+      window.location.href = "/";
+    }
 
     return newResponse;
-  }
-
-  // 处理认证错误 - 包括401/403和302重定向到登录页的情况
-  if (response.status === 401 || response.status === 403) {
-    console.log(
-      "检测到认证错误或重定向到登录页，清除localStorage并重定向到登录页",
-    );
-
-    // 清除localStorage
-    localStorage.clear();
-    message.error("认证过期，请重新登录");
   }
 
   return response;
