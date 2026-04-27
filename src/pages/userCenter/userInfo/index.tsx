@@ -134,7 +134,7 @@ const UserInfo: React.FC = () => {
         <Descriptions.Item label="用户类型">
           {userType === SubjectType.Member
             ? "会员"
-            : userInfo.userType === SubjectType.Community_staff
+            : userType === SubjectType.Community_staff
               ? "社区员工"
               : "平台员工"}
         </Descriptions.Item>

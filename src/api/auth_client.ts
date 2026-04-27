@@ -64,7 +64,7 @@ const fetchWithAuth = async (
       localStorage.clear();
       message.error("认证过期，请重新登录");
       // 重定向到登录页
-      window.location.href = "/";
+      // window.location.href = "/";
     }
 
     return newResponse;
